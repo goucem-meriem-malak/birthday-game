@@ -2,6 +2,10 @@
 
 A mobile-first pixel birthday game. Vanilla HTML/CSS/JS, no install, works offline.
 
+
+
+
+
 ## Run locally
 - Windows: double-click `start.bat`. Mac/Linux: `sh start.sh`.
 - It starts a local server (python3, or `npx serve` as a fallback) and opens http://localhost:8080.
