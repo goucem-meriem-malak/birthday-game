@@ -15,4 +15,4 @@ A mobile-first pixel birthday game. Vanilla HTML/CSS/JS, no install, works offli
 - Messages, dialogue, birthday message and signature: `finale`, `cake`, `poison`, `hubTaunt`.
 - Answers and hints: `puzzles.honey.answer`, `puzzles.lock.answer`, and the hint texts next to them.
 - Fail teases: the `teases` list (add as many as you like).
-- Guitar riff: `guitarRiff` (list of pad indexes 0 to 3, 6 to 8 notes). Replace the placeholder with the riff of the song, one pad per note. `padNotes` sets the 4 pad pitches.
+- Guitar riff: `guitarRiff` (list of pad indexes 0 to 3, 6 to 8 notes). The placeholder is NOT the real song: replace it with the riff, one pad per note (`padNotes` sets the 4 pitches to match). `padNotes` sets the 4 pad pitches.

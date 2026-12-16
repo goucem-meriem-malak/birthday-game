@@ -3,13 +3,12 @@
    (texts, answers, teases, riff). No need to touch game.js.
    ============================================================ */
 const CONFIG = {
-  title: "Wizard's Birthday Mystery",
-  subtitle: "A pixel mystery for the one and only Wizard",
+  title: "Wizard's Birthday",
+  subtitle: "A happy birthday?",
   startButton: "Tap to start",
 
   /* Name tags shown on the title screen (like the in-game look) */
   tags: {
-    angel:  { name: "Angel",  sub: "Black" },
     wizard: { name: "W1Z4RD", sub: "White" }
   },
 
@@ -20,7 +19,7 @@ const CONFIG = {
     micSkip: "Tap to blow instead",
     blowNow: "Blow now!",
     tapBlow: "Tap to blow",
-    bite: "Go on... take a bite.",
+    bite: "Go on... take a bite, it's yummy.",
     eatButton: "Eat the cake",
     blowThreshold: 0.06,       // mic loudness needed to blow (lower = easier)
     fallbackAfterMs: 8000      // show "tap to blow" after this long
@@ -28,10 +27,9 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "You and your weak Victorian child immune system, princess...",
+    "You and your weakass immune system, princess...",
     "Oh, you never learned not to eat from strangers?",
-    "Poor Princess.",
-    "Smell you later."
+    "My poor Princess."
   ],
 
   hubTaunt: "Finish the tasks, get your life back, princess.",
@@ -66,13 +64,17 @@ const CONFIG = {
       answer: "BUNNY",
       near: "HONEY",
       nearMsg: "Warm... what comes after honey, princess?",
-      hint: "What do I call you back?",
-      hintAfterFails: 2
+      /* fails 1 and 2: Angel bullies him (random lines). fail 3+: the hint */
+      bully: [
+        "Wrong. Five letters, princess. Five. Do you need me to count for you?",
+        "Is that your best guess? My grandma's ghost types faster, princess.",
+        "That's not even close, princess. Try using the fat thing inside your head.",
+        "Wrong again. Ribbit is embarrassed to know you."
+      ],
+      hint: "Can't you see the honey, blind mf?"
     },
     guitar: {
       title: "GUITAR",
-      song: "We Are The People",
-      artist: "Empire Of The Sun",
       clue: "Your song, princess.",
       watch: "Listen...",
       yourTurn: "Your turn. Repeat it.",
@@ -83,35 +85,46 @@ const CONFIG = {
     },
     fat: {
       title: "FEAST",
-      info: "Eat as much as you can. 10 seconds.",
+      info: "The fatter, the better",
       seconds: 10,
+      tapGoal: 80,               // taps shown as the goal
+      chanceBase: 70,            // boss roll win chance = min(95, base + perTap * taps)
+      chancePerTap: 0.5,
       startButton: "START",
+      tapButton: "TAP TAP TAP!",
       rollTitle: "BOSS ROLL",
-      failLine: "I'll feed you your own heart, princess.",
+      failLine: "Skill issue, princess.",
       retryButton: "Retry"
     },
     cats: {
       title: "MIJAU",
-      memorize: "Memorize, princess. Mijau.",
-      go: "Find the pairs.",
+      info: "Match the mijau",
       lookAgain: "Look closely, princess. 5 seconds.",
+      pairs: 6,                  // 2 to 6
       previewMs: 3000,
       previewAfterFailsMs: 5000,
       previewAfterFails: 3,
       teases: [
+        "No wonder Mina ran away. Princess, lock in.",
         "Mijau? What kind of cat says mijau?",
         "Mijau mijau. Wrong, princess.",
         "A cat that says mijau would match better than you.",
-        "The cats are laughing. Mijau.",
-        "Mijau. That's cat for 'you failed', princess."
+        "The cats are laughing. Mijau."
       ]
     },
     lock: {
       title: "LOCK",
-      clue: "The day you were born.",
+      clue: "Three numbers. Use that fat brain, princess.",
       answer: "111",
-      hint: "Month, day... and then the first one again.",
-      hintAfterFails: 2,
+      /* fails 1 and 2: bullying. fail 3: hint. fail 5+: hint2 */
+      bully: [
+        "Wrong. Did you eat you brain, princess?",
+        "Nope. Was that your last brain cell attempting something, at least?",
+        "Not even close. Think, princess. THINK.",
+        "Ribbit could crack this faster, and he's a frog."
+      ],
+      hint: "Your lucky day, princess.",
+      hint2: "Month, day... and then the first one again.",
       openButton: "OPEN"
     }
   },
@@ -127,7 +140,7 @@ const CONFIG = {
       "Okay, okay... you did it, princess.",
       "The cake was fine, princess. I just wanted to see you die."
     ],
-    message: "Happy birthday, Wizard. You survived the poison, the cats, the honey and the frog. I'm still laughing about the heart thing. Smell you later, princess.",
+    message: "Happy birthday to the one and only MF. I wish you to get taller, fatTER, and happier. Get older so you can feed more people their own hearts krkrkr. Smell you later my princess.",
     signature: "Ribbit",
     playAgain: "Play again"
   }
