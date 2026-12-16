@@ -11,6 +11,9 @@ A mobile-first pixel birthday game. Vanilla HTML/CSS/JS, no install, works offli
 - Netlify Drop: drag the whole `wizard-birthday-game` folder onto the Netlify Drop page. You get an https link.
 - Or GitHub Pages: push the folder to a repo, then Settings > Pages > deploy from the main branch.
 
+
+
+
 ## Edit things (all in `config.js`)
 - Messages, dialogue, birthday message and signature: `finale`, `cake`, `poison`, `hubTaunt`.
 - Answers and hints: `puzzles.honey.answer`, `puzzles.lock.answer`, and the hint texts next to them.
