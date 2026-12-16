@@ -13,7 +13,6 @@ A mobile-first pixel birthday game. Vanilla HTML/CSS/JS, no install, works offli
 
 
 
-
 ## Edit things (all in `config.js`)
 - Messages, dialogue, birthday message and signature: `finale`, `cake`, `poison`, `hubTaunt`.
 - Answers and hints: `puzzles.honey.answer`, `puzzles.lock.answer`, and the hint texts next to them.
