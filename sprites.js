@@ -29,6 +29,8 @@ const Spr = (() => {
   const GLOW_ON = '#5cf06e', GLOW_OFF = '#2a8a3a';
   const glowPatch = (col) => SPRDATA.wiz.glow.map(([x, y]) => [x, y, col]);
 
+  const blinkPatch = () => SPRDATA.angel.evil.filter(p => p[1] < 30).map(([x, y]) => [x, y, y === 25 ? '#8a90b8' : '#14141c']);
+  const hurtPatch = () => SPRDATA.wiz.glow.map(([x, y]) => [x, y, y === 22 ? GLOW_ON : '#0b1220']);
   function cat(i) {
     const c = mk(12, 11), x = c.getContext('2d'), col = CAT_COL[i], K = '#14141c';
     const P = (px, py, cc) => { x.fillStyle = cc; x.fillRect(px, py, 1, 1); };
@@ -75,11 +77,15 @@ const Spr = (() => {
     switch (n) {
       case 'angel': return fromData(A, null, 'a0a8e8');
       case 'evil':  return fromData(A, A.evil, 'ff4a4a');
-      case 'headA': case 'headE': { const s = Spr.get(n === 'headA' ? 'angel' : 'evil'), hh = A.headRows + PAD + 1, c = mk(s.width, hh); c.getContext('2d').drawImage(s, 0, 0, s.width, hh, 0, 0, s.width, hh); return c; }
+      case 'angelK': return fromData(A, blinkPatch(), 'a0a8e8');
+      case 'evilK': return fromData(A, blinkPatch(), 'ff4a4a');
+      case 'headA': case 'headE': case 'headAK': case 'headEK': { const s = Spr.get((n[4] === 'A' ? 'angel' : 'evil') + (n[5] === 'K' ? 'K' : '')), hh = A.headRows + PAD + 1, c = mk(s.width, hh); c.getContext('2d').drawImage(s, 0, 0, s.width, hh, 0, 0, s.width, hh); return c; }
       case 'wizB': return fromData(Wz, glowPatch(GLOW_ON));
       case 'wizD': return fromData(Wz, glowPatch(GLOW_OFF));
       case 'bloodB': return fromData(Wz, Wz.blood.concat(glowPatch(GLOW_ON)));
       case 'bloodD': return fromData(Wz, Wz.blood.concat(glowPatch(GLOW_OFF)));
+      case 'wizH': return fromData(Wz, hurtPatch());
+      case 'bloodH': return fromData(Wz, Wz.blood.concat(hurtPatch()));
       case 'ribbit': return fromData(SPRDATA.frog);
       case 'heartF': return heartCanvas(true);
       case 'heartE': return heartCanvas(false);

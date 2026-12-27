@@ -13,13 +13,13 @@ const CONFIG = {
   },
 
   cake: {
-    wish: "Make a wish, princess.",
+    wish: "Make a wish, wiz.",
     micExplain: "Blow into your phone to put out the candles",
     micAllow: "Allow microphone",
     micSkip: "Tap to blow instead",
     blowNow: "Blow now!",
     tapBlow: "Tap to blow",
-    bite: "Go on... take a bite, it's yummy.",
+    bite: "Go on... take a bite. It's all yours fatty",
     eatButton: "Eat the cake",
     blowThreshold: 0.06,       // mic loudness needed to blow (lower = easier)
     fallbackAfterMs: 8000      // show "tap to blow" after this long
@@ -27,120 +27,187 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "You and your weakass immune system, princess...",
-    "Oh, you never learned not to eat from strangers?",
-    "My poor Princess."
+    "You never learned not to trust strangers?",
+    "krkrkr, You and your weakass immune system again...",
+    "My poor VICTORian child."
   ],
 
-  hubTaunt: "Finish the tasks, get your life back, princess.",
-  lockedTease: "Finish tasks 1 to 4 first, princess.",
+  hubTaunt: "Finish the tasks, get your life back",
+  lockedTease: "Finish tasks 1 to 4 first, fatty",
   backButton: "< Corridor",
   taskComplete: "TASK COMPLETE",
   continueButton: "Continue",
 
   /* Random teases on any wrong answer / failure (min 12) */
   teases: [
-    "Wrong again, princess. Even the frog knew that one.",
+    "Wrong again. Even the frog knew that one.",
     "Ribbit says you're embarrassing yourself.",
-    "Poor Princess.",
-    "Did you even try, princess?",
-    "Is that your brain glowing, or just a night light, princess?",
-    "Dead AND wrong. Impressive, princess.",
-    "My grandma's ghost plays better than you, princess.",
-    "Take your time, princess. You have all of eternity.",
-    "Cute attempt, princess. Wrong, but cute.",
+    "My poor Princess.",
+    "Did you even try?",
+    "Was that your last braincell, fatass?",
+    "Losers are fat btw.",
+    "Ribbit just lost respect for you.",
+    "This is getting concerning, ngl",
+    "Disappointing the VICTORs AND the EDWARDs",
+    "You had ONE job",
+    "A tragic performance, truly.",
+    "Ribbit is considering legal action.",
+    "Absolutely not.",
+    "Fascinatingly stupid.",
+    "I'm crying.",
+    "You scare me.",
+    "This is a safe space. Unfortunately.",
+    "You deserve a Pizza, Send me your location.",
+    "Imagine losing on your own bdgame. Couldn't be me.",
+    "One year older, zero braincells wiser.",
+    "Take your time, meow. You have all of eternity.",
+    "Cute attempt, princess.",
+    "Error 404: Skill not found.",
     "Ribbit is laughing at you. Listen.",
-    "Even the vents are judging you, princess.",
-    "Not even close, princess. Not even a little.",
-    "Maybe try thinking next time, princess?",
+    "Even WRY is judging you.",
+    "Not even close, bro. Not even a little.",
+    "Maybe try thinking next time?",
     "I'd say 'nice try' but I'm not a liar, princess.",
-    "The ghost of your last brain cell says hi, princess."
+    "Hmm.",
+    "Skill issue.",
+    "Slap! Slap! Slap!",
+    "Imma kill you if you don't get this right!",
+    "... I have no words",
+    "That's sad!",
+    "Really?",
+    "Even your birthday wish won't help with this",
+    "Yikes",
+    "Awh.",
+    "Happy birthday! Your gift is this massive L.",
+    "Aging like milk on this task, bestie.",
+    "Restart the game, blow out the candles, and wish for some common sense.",
+    "No thoughts behind those eyes i bet",
+    "Oh honey. No. Just... no.",
+    "You fucking donut.",
+    "Well, that was a bit shit, wasn't it?",
+    "I'm clutching my pearls rn"
   ],
 
   puzzles: {
     honey: {
       title: "WORD",
+      win: "That's my honey bunny. But don't get cocky, yet",
       text: "5 letters.",
       answer: "BUNNY",
       near: "HONEY",
-      nearMsg: "Warm... what comes after honey, princess?",
+      nearMsg: "Warm... what comes after honey?",
       /* fails 1 and 2: Angel bullies him (random lines). fail 3+: the hint */
       bully: [
-        "Wrong. Five letters, princess. Five. Do you need me to count for you?",
-        "Is that your best guess? My grandma's ghost types faster, princess.",
-        "That's not even close, princess. Try using the fat thing inside your head.",
+        "A bit special, innit?",
+        "Swing and a massive miss.",
+        "Absolutely not.",
+        "I knew you were slow.",
+        "Dead AND wrong. Impressive.",
+        "The audacity to be wrong so confidently.",
         "Wrong again. Ribbit is embarrassed to know you."
       ],
-      hint: "Can't you see the honey, blind mf?"
+      /* fails 1-2 bully, 3 = hint, 4-5 bully, 6 = hint2, then random teases from the big list */
+      hint: "Why is the button melty melty?",
+      hint2: "What do I call you?"
     },
     guitar: {
       title: "GUITAR",
-      clue: "Your song, princess.",
-      watch: "Listen...",
-      yourTurn: "Your turn. Repeat it.",
-      backwards: "Now play it backwards.",
-      slow: "Watch closely...",
-      replay: "Watch again",
-      slowAfterFails: 2
+      win: "Okay, you're a musician suck it up",
+      clue: "Your song, honey bunny.",
+      roundLabel: "Round",
+      hint1: "I wrote the notes on the buttons. You're welcome.",
+      hint2: "Fine. Watch closely. I'll play it for you.",
+      /* One entry per round. notes = button names (see guitarButtons), words = ONE syllable per note,
+         sung/highlighted every time a note is played right (karaoke style). PASTE YOUR LYRIC SYLLABLES in words. */
+      rounds: [
+        { notes: ["G4","G4","G4","G4","A4","G4","E4"],          words: ["Are","you","gon","na","leave","me","now?"] },
+        { notes: ["F#4","F#4","F#4","F#4","G4","F#4","D4"],     words: ["Can't","you","be","be","lie","ving","now?"] },
+        { notes: ["B4","B4","B4","A4","G4","F#4","G4","E4"],    words: ["I","know","ev","ry","thing","about","you","uu"] },
+        { notes: ["B4","B4","B4","A4","G4","F#4","G4","F#4"],   words: ["and","you","know","ev","ry","thing","about","me"] },
+        { notes: ["B4","B4","B4","A4","G4","F#4","G4","E4"],    words: ["we","know","eve","ry","thing","about","uuu","us"] }
+      ]
     },
     fat: {
       title: "FEAST",
+      win: "Being a fatty finally came in handy",
       info: "The fatter, the better",
       seconds: 10,
-      tapGoal: 80,               // taps shown as the goal
-      chanceBase: 70,            // boss roll win chance = min(95, base + perTap * taps)
-      chancePerTap: 0.5,
+      tapGoal: 60,              // reach this many taps in time = win, fewer = lose
+      notEnough: "Not enough. Weak little fingers.",
       startButton: "START",
       tapButton: "TAP TAP TAP!",
-      rollTitle: "BOSS ROLL",
-      failLine: "Skill issue, princess.",
       retryButton: "Retry"
     },
     cats: {
       title: "MIJAU",
+      win: "__me_e_ow__ or meowmeow",
       info: "Match the mijau",
-      lookAgain: "Look closely, princess. 5 seconds.",
+      lookAgain: "Look closely. 5 seconds.",
+      /* fails 3 and 6 show an encouraging line instead of a tease */
+      cheers: ["You got this. Probably.", "All yours, princess.", "Ribbit believes in you. Barely.", "THAT'S MY FAVORITE MF!",],
       pairs: 6,                  // 2 to 6
       previewMs: 3000,
       previewAfterFailsMs: 5000,
       previewAfterFails: 3,
       teases: [
-        "No wonder Mina ran away. Princess, lock in.",
+        "No wonder Mina ran away. Bro, lock in.",
         "Mijau? What kind of cat says mijau?",
-        "Mijau mijau. Wrong, princess.",
+        "Mijau, mijau..",
         "A cat that says mijau would match better than you.",
-        "The cats are laughing. Mijau."
+        "HOW DO YOU FORGET A FACE THAT CUTE?",
+        "Skill issue. Memory issue. Everything issue.",
+        "The cats are laughing. Mijau.",
+        "Meow, meow, meow.."
       ]
     },
     lock: {
       title: "LOCK",
-      clue: "Three numbers. Use that fat brain, princess.",
+      win: "Not bad for a dead guy.",
+      clue: "Three numbers. Use that fat brain.",
       answer: "111",
       /* fails 1 and 2: bullying. fail 3: hint. fail 5+: hint2 */
       bully: [
-        "Wrong. Did you eat you brain, princess?",
-        "Nope. Was that your last brain cell attempting something, at least?",
-        "Not even close. Think, princess. THINK.",
-        "Ribbit could crack this faster, and he's a frog."
+        "Wrong. Did the brain rot away?",
+        "Nope. Did the alcohol melt away your reason?",
+        "Not even close. Think, and THINK.",
+        "Ribbit could crack this faster, and he's a frog.",
+        "How do you forget your own lore?",
+        "One year older btw"
       ],
-      hint: "Your lucky day, princess.",
-      hint2: "Month, day... and then the first one again.",
+      hint: "The number isn't moving. YOU ARE.",
+      hint2: "One too many times?",
+      hint3: "Your lucky day... and then the first one again..",   // fails 1-2 bully, 3 hint, 4-5 bully, 6 hint2, then random teases
       openButton: "OPEN"
     }
   },
 
-  /* ORIGINAL placeholder pattern, NOT the real melody.
-     Replace with the riff of the song, pad index per note (0 to 3), 6 to 8 notes. */
-  guitarRiff: [0, 2, 1, 3, 2, 0, 3, 1],
-  /* Frequencies (Hz) of the 4 pads: G3, B3, D4, G4 */
-  padNotes: [196.0, 246.94, 293.66, 392.0],
+  /* The 6 guitar buttons (he has to figure out which sounds like what) */
+  guitarButtons: [
+    { name: "D4",  freq: 293.66, color: "#e8453c" },
+    { name: "E4",  freq: 329.63, color: "#f5c518" },
+    { name: "F#4", freq: 369.99, color: "#3fcf4b" },
+    { name: "G4",  freq: 392.00, color: "#29a8e8" },
+    { name: "A4",  freq: 440.00, color: "#a46bff" },
+    { name: "B4",  freq: 493.88, color: "#ff8a2a" }
+  ],
+
+  /* (win messages now live inside each puzzle: puzzles.<name>.win) */
+
+  /* Sung before the wish: one word per note, 4 lines (last word is the name) */
+  birthdaySong: [
+    ["Hap","py","birth","day","to","you"],
+    ["Hap","py","birth","day","to","you"],
+    ["Happy","birth","day,"],
+    ["Happy","birth","day"],
+    ["Hap","py","birth","day","to","WIZ"]
+  ],
 
   finale: {
     lines: [
-      "Okay, okay... you did it, princess.",
-      "The cake was fine, princess. I just wanted to see you die."
+      "Okay, okay... you did it.",
+      "The cake was fine. I just wanted to see you die."
     ],
-    message: "Happy birthday to the one and only MF. I wish you to get taller, fatTER, and happier. Get older so you can feed more people their own hearts krkrkr. Smell you later my princess.",
+    message: "Happy birthday to the one and only mf wizard. I wish you to get taller, fatTER, and happier. Get older so you can feed more people their own hearts krkrkr. Smell you later my princess.",
     signature: "Ribbit",
     playAgain: "Play again"
   }

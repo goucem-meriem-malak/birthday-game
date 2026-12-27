@@ -83,9 +83,9 @@ function drawSpr(c, cx, by, s, o) {
   ctx.save(); ctx.globalAlpha = o.a == null ? 1 : o.a; ctx.translate(Math.round(cx), Math.round(by));
   if (o.rot) ctx.rotate(o.rot); ctx.drawImage(c, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h)); ctx.restore();
 }
-const wiz = { x: 90, y: 250, tx: 90, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false };
+const wiz = { x: 90, y: 250, tx: 90, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false, hurt: false };
 const rib = { x: 60, y: 250, on: true, fx: null, sit: false, hopT: 0, nextHop: 0, next: 0, bub: '', bubT: 0 };
-const A = { evil: 0, glitch: 0, hat: false };
+const A = { evil: 0, glitch: 0, hat: false, sing: false };
 
 function ribSay(text) { rib.bub = text || 'ribbit'; rib.bubT = T + 1.5; }
 function ribHop() { rib.hopT = T; ribSay('ribbit!'); Snd.croak(); }
@@ -93,7 +93,7 @@ function drawChars(dt, t) {
   const dx = wiz.tx - wiz.x;
   if (Math.abs(dx) > 1) { wiz.x += Math.sign(dx) * Math.min(Math.abs(dx), 55 * dt); wiz.face = dx > 0 ? 1 : -1; }
   const sc = wiz.scale, floaty = wiz.mode === 'ghost';
-  const c = Spr.get((wiz.blood ? 'blood' : 'wiz') + (Math.sin(t * 5) > 0 ? 'B' : 'D'));
+  const c = Spr.get((wiz.blood ? 'blood' : 'wiz') + (wiz.hurt ? 'H' : (Math.sin(t * 5) > 0 ? 'B' : 'D')));
   const bob = floaty ? Math.sin(t * 2.2) * 2.5 : 0, w = c.width * sc * wiz.w, h = c.height * sc;
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(Math.round(wiz.x - w / 3), Math.round(wiz.y), Math.round(w * 2 / 3), 3);
   let cx = wiz.x, by = wiz.y - bob;
@@ -110,6 +110,10 @@ function drawChars(dt, t) {
     const ry = rib.y - hop - (rib.sit ? 0 : Math.abs(Math.sin(t * 5)) * .8);
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(Math.round(rib.x - rw / 3), Math.round(rib.y), Math.round(rw * 2 / 3), 2);
     drawSpr(rc, rib.x, ry, rs);
+    if (rib.sit) for (let k = 0; k < 4; k++) {
+      const ex = [4, 4, 19, 19][k] + Spr.PAD, drop = ((t * 7 + k * 2.3) % 9), ox = rib.x - rw / 2 + ex * rs, oy = ry - rh + (8 + Spr.PAD + drop) * rs;
+      ctx.globalAlpha = 1 - drop / 10; ctx.fillStyle = '#7ec8ff'; ctx.fillRect(Math.round(ox), Math.round(oy), 2 * rs, 3 * rs); ctx.globalAlpha = 1;
+    }
     if (t < rib.bubT) {
       const bw = rib.bub.length * 4 + 8, bx = Math.round(Math.max(1, Math.min(LW - bw - 1, rib.x - bw / 2))), byy = Math.round(ry - rh - 12);
       ctx.fillStyle = '#fff'; ctx.fillRect(bx, byy, bw, 10); ctx.fillRect(Math.round(rib.x) - 1, byy + 10, 3, 2);
@@ -120,18 +124,23 @@ function drawChars(dt, t) {
 function drawHat(cx, by, s, c) {
   const hx = Spr.HAT[0], hy = Spr.HAT[1], x0 = cx - c.width * s / 2 + hx * s, y0 = by - c.height * s + hy * s + 2 * s;
   const R = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
-  for (let r = 0; r < 11; r++) { const wd = Math.max(1, Math.round(9 * (1 - r / 11))); R(x0 - wd * s / 2, y0 - (11 - r) * s, wd * s, s, Math.floor(r / 2) % 2 ? '#ffd23f' : '#ff3b8d'); }
+  for (let r = 0; r < 11; r++) { const wd = Math.max(1, Math.round(9 * (r + 1) / 11)); R(x0 - wd * s / 2, y0 - (11 - r) * s, wd * s, s, Math.floor(r / 2) % 2 ? '#ffd23f' : '#ff3b8d'); }
   R(x0 - 1.5 * s, y0 - 13 * s, 3 * s, 3 * s, '#4be0ff'); R(x0 - 5 * s, y0 - 1 * s, 10 * s, s, '#14141c');
 }
 function drawAngel(cx, by, s, t) {
-  const c = Spr.get(A.evil ? 'evil' : 'angel'), w = c.width * s, h = c.height * s;
+  const blink = (t % 3.4) < .14, c = Spr.get((A.evil ? 'evil' : 'angel') + (blink ? 'K' : '')), w = c.width * s, h = c.height * s;
   if (A.glitch > 0.02) {
     if (Math.random() < .25) return;
     for (let y = 0; y < c.height; y += 2) {
       const dx = (Math.random() - .5) * A.glitch * 14;
       ctx.drawImage(c, 0, y, c.width, 2, Math.round(cx - w / 2 + dx), Math.round(by - h + y * s), w, 2 * s);
     }
-  } else { ctx.drawImage(c, Math.round(cx - w / 2), Math.round(by - h), w, h); if (A.hat && !A.evil) drawHat(cx, by, s, c); }
+    return;
+  }
+  ctx.save(); ctx.translate(Math.round(cx), Math.round(by));
+  if (A.sing) ctx.rotate(Math.sin(t * 5.5) * .07);          // sways left and right while singing
+  ctx.drawImage(c, Math.round(-w / 2), Math.round(-h), w, h); if (A.hat && !A.evil) drawHat(0, 0, s, c);
+  ctx.restore();
 }
 
 /* ---------- effects ---------- */
@@ -158,7 +167,13 @@ function go(fn, ms) {
   ms = ms || 450; fade.style.transition = 'opacity ' + ms + 'ms'; fade.style.opacity = 1;
   setTimeout(() => { if (S.cleanup) { S.cleanup(); S.cleanup = null; } ui.innerHTML = ''; tz.classList.remove('show'); fn(); requestAnimationFrame(() => { fade.style.opacity = 0; }); }, ms);
 }
-function headCanvas() { const src = Spr.get(A.evil ? 'headE' : 'headA'), c = el('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
+function headCanvas() {
+  const ev = A.evil ? 'headE' : 'headA', c = el('canvas'), x = c.getContext('2d'), o = Spr.get(ev);
+  c.width = o.width; c.height = o.height; x.drawImage(o, 0, 0);
+  const draw = n => { x.clearRect(0, 0, c.width, c.height); x.drawImage(Spr.get(n), 0, 0); };
+  const iv = setInterval(() => { if (!c.isConnected) { clearInterval(iv); return; } draw(ev + 'K'); setTimeout(() => draw(ev), 140); }, 2600 + Math.random() * 1400);
+  return c;
+}
 function say(lines, done, hook) {
   const box = el('div', 'dlg'), nm = el('div', 'nm'), tx = el('div', 'tx'), nx = el('div', 'nx', '\u25BC'), pt = el('div', 'pt');
   box.append(pt, nm, tx, nx); ui.append(box);
@@ -179,13 +194,24 @@ function say(lines, done, hook) {
 }
 function angelBox(text) {
   const root = el('div', 'abox'), pt = el('div', 'apt'), tx = el('div', 'atx', text); pt.append(headCanvas()); root.append(pt, tx);
-  return { root, set(t) { tx.textContent = t; Snd.blip(); } };
+  curBox = { root, base: text, set(t) { tx.textContent = t; Snd.blip(); } }; return curBox;
+}
+/* fails 1-2 bully, 3 hint1, 4-5 bully, 6 hint2, then random teases from the big list */
+function hintStep(f, bully, hint1, hint2, st) {
+  failFx();
+  if (f === 3) return hint1; if (f === 6) return hint2;
+  if (f > 6) return pick(C.teases);
+  let m; do { m = pick(bully); } while (bully.length > 1 && m === st.last); st.last = m; return m;
 }
 function failFx() { Snd.fail(); setTimeout(() => Snd.croak(), 200); ribSay('ribbit!'); }
-let tzTimer;
+let tzTimer, boxTimer, curBox = null;
 function tease(msg) {
-  tz.textContent = msg || pick(C.teases); tz.classList.add('show'); clearTimeout(tzTimer); tzTimer = setTimeout(() => tz.classList.remove('show'), 3200);
-  Snd.fail(); setTimeout(() => Snd.croak(), 200); ribSay('ribbit!');
+  msg = msg || pick(C.teases); Snd.fail(); setTimeout(() => Snd.croak(), 200); ribSay('ribbit!');
+  if (curBox && document.body.contains(curBox.root)) {          // Angel is on screen: change his own box, no floating message
+    curBox.set(msg); clearTimeout(boxTimer); const b = curBox; boxTimer = setTimeout(() => { if (document.body.contains(b.root)) b.set(b.base); }, 4500);
+    return;
+  }
+  tz.textContent = msg; tz.classList.add('show'); clearTimeout(tzTimer); tzTimer = setTimeout(() => tz.classList.remove('show'), 3200);
 }
 const hudCanvases = [];
 function makeHud() {
@@ -195,7 +221,7 @@ function makeHud() {
 }
 function refreshHud() { hudCanvases.forEach((c, i) => { const x = c.getContext('2d'); x.clearRect(0, 0, 7, 6); x.drawImage(Spr.get(S.hearts[i] ? 'heartF' : 'heartE'), 0, 0); }); }
 function resetChars(o) {
-  Object.assign(wiz, { x: 40, tx: 40, y: LH * 0.9, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false }, o || {});
+  Object.assign(wiz, { x: 40, tx: 40, y: LH * 0.9, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false, hurt: false }, o || {});
   Object.assign(rib, { x: wiz.x - 25, y: wiz.y, fx: null, sit: false, on: true, next: T + rnd(3, 6) });
 }
 
@@ -212,17 +238,20 @@ function sceneTitle() {
 }
 
 /* ---------- scene 1: the cake ---------- */
-const K = { lvl: [1, 1, 1], phase: '', an: null, stream: null, ac: null, tap: 0, smoke: [] };
+const K = { eaten: 0, lvl: [1, 1, 1], phase: '', an: null, stream: null, ac: null, tap: 0, smoke: [] };
 function stopMic() { try { K.stream && K.stream.getTracks().forEach(t => t.stop()); K.ac && K.ac.close(); } catch (e) {} K.stream = K.ac = K.an = null; }
 function drawCake(cx, ty, t) {
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
-  R(cx - 25, ty + 22, 50, 3, '#cfd8e3'); R(cx - 22, ty + 7, 44, 16, '#14141c'); R(cx - 21, ty + 10, 42, 12, '#f6b6c8'); R(cx - 21, ty + 8, 42, 4, '#fff');
+  R(cx - 25, ty + 22, 50, 3, '#cfd8e3');
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - 30, ty - 30, 5 + 50 * (1 - K.eaten), 70); ctx.clip();
+  R(cx - 22, ty + 7, 44, 16, '#14141c'); R(cx - 21, ty + 10, 42, 12, '#f6b6c8'); R(cx - 21, ty + 8, 42, 4, '#fff');
   for (let i = 0; i < 6; i++) R(cx - 19 + i * 7, ty + 12, 3, 3 + (i % 2) * 2, '#fff');
   R(cx - 16, ty - 1, 32, 10, '#14141c'); R(cx - 15, ty + 1, 30, 7, '#f6b6c8'); R(cx - 15, ty, 30, 2, '#fff'); R(cx - 3, ty - 3, 5, 4, '#e0224a');
   [-10, 0, 10].forEach((o, i) => {
     R(cx + o - 1, ty - 9, 3, 9, '#7ec8ff');
     const l = K.lvl[i]; if (l > 0.03) { const f = l * (0.85 + 0.15 * Math.sin(t * 14 + i)) * 7; R(cx + o - 1, ty - 9 - f, 3, f, '#ff9a2a'); R(cx + o, ty - 9 - f * .7, 1, f * .7, '#fff3a0'); }
   });
+  ctx.restore();
   K.smoke = K.smoke.filter(s => s.l > 0); K.smoke.forEach(s => { s.l -= .016; s.y -= .5; ctx.globalAlpha = Math.max(0, s.l); R(s.x + Math.sin(s.y) * 2, s.y, 2, 2, '#aaa'); ctx.globalAlpha = 1; });
 }
 function roomBG(t, glow) {
@@ -234,7 +263,7 @@ function roomBG(t, glow) {
   if (glow > 0.05) { const g = ctx.createRadialGradient(62, LH * .45, 4, 62, LH * .45, 95); g.addColorStop(0, `rgba(255,170,60,${.35 * glow})`); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, LW, LH); }
 }
 function sceneCake() {
-  K.lvl = [1, 1, 1]; K.phase = 'talk'; K.smoke = []; A.evil = 0; A.glitch = 0; A.hat = true;
+  K.lvl = [1, 1, 1]; K.eaten = 0; K.phase = 'talk'; K.smoke = []; A.evil = 0; A.glitch = 0; A.hat = true;
   resetChars({ mode: 'alive', x: 122, tx: 122, y: LH * .72, scale: 2, face: -1 }); rib.x = 160;
   const tableY = Math.round(LH * .5);
   W = { draw(dt, t) {
@@ -252,7 +281,16 @@ function sceneCake() {
     ctx.fillStyle = '#7a4a2a'; ctx.fillRect(12, tableY, 92, 6); ctx.fillStyle = '#9a6238'; ctx.fillRect(12, tableY, 92, 1); ctx.fillStyle = '#5a331b'; ctx.fillRect(16, tableY + 6, 84, 34);
     drawCake(58, tableY - 26, t); drawChars(dt, t);
   } };
-  say([['Angel', C.cake.wish]], micIntro);
+  sing(() => say([['Angel', C.cake.wish]], micIntro));
+}
+function sing(done) {
+  const NT = [[392,392,440,392,523.25,493.88], [392,392,440,392,587.33,523.25], [392,392,784,659.25,523.25,493.88,440,440], [698.46,698.46,659.25,523.25,587.33,523.25]];
+  const DU = [[.32,.2,.5,.5,.5,1], [.32,.2,.5,.5,.5,1], [.32,.2,.5,.5,.4,.2,.5,1], [.32,.2,.5,.5,.5,1.3]];
+  const kb = el('div', 'kbox'), sp = []; C.birthdaySong.forEach((ln, li) => { if (li) kb.append(el('br')); ln.forEach((w, i) => { const e = el('span', 'w', w); kb.append(e); sp.push([e, NT[li][i], DU[li][i]]); }); });
+  ui.append(kb); let dead = false; A.sing = true;
+  const fin = () => { if (dead) return; dead = true; A.sing = false; kb.remove(); done(); };
+  kb.addEventListener('pointerdown', e => { e.stopPropagation(); fin(); });
+  (async () => { await wait(600); for (const [e, f, d] of sp) { if (dead) return; e.classList.add('sung'); Snd.voice(f, d * 1.1); await wait(d * 1000 + 60); } await wait(500); fin(); })();
 }
 function micIntro() {
   const p = el('div', 'panel center'); p.append(el('p', '', C.cake.micExplain + '.'));
@@ -279,9 +317,16 @@ function finishBlow() {
 
 /* ---------- scene 2: the poison ---------- */
 async function scenePoison() {
-  Snd.chomp(); await wait(450); shake(900); Snd.chomp(); await wait(350);
+  const ty = Math.round(LH * .5) - 26;
+  wiz.tx = 108; await wait(700);                                         // walks up to the table
+  for (let i = 1; i <= 3; i++) {                                         // three big bites
+    Snd.chomp(); K.eaten = i / 3;
+    for (let n = 0; n < 10; n++) fx.push({ x: 58 + 25 * (1 - K.eaten) + rnd(-4, 8), y: ty + 14, vx: rnd(-25, 25), vy: rnd(-30, -5), life: rnd(.5, 1), g: 90, c: pick(['#f6b6c8', '#fff', '#e0224a']), s: 2 });
+    await anim(220, p => { wiz.rot = -.2 * Math.sin(p * Math.PI); }); wiz.rot = 0; await wait(260);
+  }
+  wiz.hurt = true; rib.sit = true; rib.fx = wiz.x - 62; shake(700); Snd.fail(); await wait(900);   // eyes squint in pain, frog reacts
   await anim(800, p => { wiz.rot = -p * p * Math.PI / 2; });
-  Snd.thud(); shake(600); wiz.blood = true; rib.sit = true; rib.fx = wiz.x - 70; await wait(700); Snd.croak(true); ribSay('ribbit...'); await wait(900); Snd.croak(true);
+  Snd.thud(); shake(600); wiz.blood = true; await wait(700); Snd.croak(true); ribSay('ribbit...'); await wait(900); Snd.croak(true);
   await wait(700); A.evil = 1; Snd.glitch(); await anim(1500, p => { A.glitch = 1 - p * .6; }); A.glitch = 0; Snd.laugh();
   say(C.poison.map(l => ['Angel', l]), () => go(() => sceneHub(true), 900), i => { if (i === 0) Snd.laugh(); });
 }
@@ -323,7 +368,8 @@ function solve(n) {
   if (S.done[n]) return; S.done[n] = 1; const i = S.hearts.indexOf(0); if (i >= 0) S.hearts[i] = 1; refreshHud(); Snd.heart(); setTimeout(() => Snd.win(), 250);
   burst(LW / 2, LH / 2, 40);
   const ov = el('div', 'overlay'); const cnt = S.hearts.filter(Boolean).length;
-  ov.append(el('h2', '', C.taskComplete), el('p', '', cnt + ' / 5'), btn(C.continueButton, 'big', () => go(cnt >= 5 ? sceneFinale : sceneHub))); ui.append(ov);
+  const pr = el('div', 'praise'), pt = el('div', 'apt'); pt.append(headCanvas()); pr.append(pt, el('div', 'msg', C.puzzles[NAMES[n - 1]].win), el('p', '', cnt + ' / 5'));
+  ov.append(pr, btn(C.continueButton, 'big', () => go(cnt >= 5 ? sceneFinale : sceneHub))); ui.append(ov);
 }
 
 /* ---------- puzzle 1: honey word ---------- */
@@ -334,7 +380,7 @@ function p1() {
   for (let i = 0; i < 5; i++) { const b = el('div', 'lbox'); bx.push(b); boxes.append(b); } body.append(boxes);
   const draw = () => bx.forEach((b, i) => b.textContent = val[i] || '');
   const hb = el('button', 'honey'); hb.type = 'button'; const hc = el('canvas'); hc.width = 48; hc.height = 48; hb.append(hc, el('span', '', 'OK')); body.append(hb);
-  const hx = hc.getContext('2d'); let dead = false, raf, fails = 0; const bag = shuffle(P.bully.slice());
+  const hx = hc.getContext('2d'); let dead = false, raf, fails = 0; const st = {};
   const drips = [0, 1, 2].map(i => ({ x: 14 + i * 10, p: i * 2 }));
   (function hd() {
     if (dead) return; const t = performance.now() / 1000; hx.clearRect(0, 0, 48, 48);
@@ -355,8 +401,7 @@ function p1() {
     if (val.length < 5) { box.set('5 letters, princess. Count them.'); failFx(); return; }
     const v = val.join('');
     if (v === P.answer) { solve(1); return; }
-    fails++; failFx();
-    if (fails <= 2) box.set(bag.pop() || P.bully[0]); else box.set(v === P.near ? P.nearMsg : P.hint);
+    fails++; let m = hintStep(fails, P.bully, P.hint, P.hint2, st); if (v === P.near && fails !== 6 && fails < 7) m = P.nearMsg; box.set(m);
     val.length = 0; draw();
   }
   hb.addEventListener('click', submit);
@@ -365,33 +410,37 @@ function p1() {
   S.cleanup = () => { dead = true; cancelAnimationFrame(raf); clearInterval(dripT); document.removeEventListener('keydown', key); };
 }
 
-/* ---------- puzzle 2: guitar ---------- */
+/* ---------- puzzle 2: guitar (6 picks, 5 karaoke rounds) ---------- */
 function p2() {
-  const P = C.puzzles.guitar; const body = shell(2, P.title, PALS.p2);
-  body.append(angelBox(P.clue).root);
-  const status = el('div', 'info', ''); body.append(status);
-  const pads = el('div', 'pads'); const pe = [];
-  for (let i = 0; i < 4; i++) { const b = el('button', 'pad pad' + i); b.type = 'button'; b.addEventListener('pointerdown', () => press(i)); pe.push(b); pads.append(b); } body.append(pads);
-  const again = btn(P.replay, 'small', () => { if (!busy) play(false); }); body.append(again);
-  const riff = C.guitarRiff.slice(); let round = 1, input = [], busy = true, dead = false, fails = 0;
+  const P = C.puzzles.guitar, B = C.guitarButtons; const body = shell(2, P.title, PALS.p2);
+  const box = angelBox(P.clue); body.append(box.root);
+  const kara = el('div', 'kara'), rl = el('div', 'rl'), words = el('div', 'words'); kara.append(rl, words); body.append(kara);
+  const neck = el('div', 'neck'), picks = []; body.append(neck);
+  B.forEach((b, i) => { const p = el('button', 'pick'); p.type = 'button'; p.style.setProperty('--c', b.color); const lab = el('span', ''); p.append(lab); p.addEventListener('pointerdown', e => { e.preventDefault(); press(i); }); picks.push({ p, lab }); neck.append(p); });
+  let round = 0, pos = 0, fails = 0, busy = false, dead = false;
   S.cleanup = () => { dead = true; };
-  const lit = (i, ms) => { pe[i].classList.add('lit'); Snd.pluck(C.padNotes[i]); setTimeout(() => pe[i].classList.remove('lit'), ms); };
-  async function play(slow) {
-    busy = true; status.textContent = slow ? P.slow : P.watch; await wait(600);
-    for (const i of riff) { if (dead) return; lit(i, slow ? 600 : 260); await wait(slow ? 950 : 500); }
-    busy = false; status.textContent = round === 1 ? P.yourTurn : P.backwards; input = [];
+  const idx = n => B.findIndex(b => b.name === n), seq = () => P.rounds[round].notes.map(idx);
+  const lit = (i, ms) => { picks[i].p.classList.add('lit'); Snd.pluck(B[i].freq); setTimeout(() => picks[i].p.classList.remove('lit'), ms); };
+  function renderRound() { rl.textContent = P.roundLabel + ' ' + (round + 1) + ' / ' + P.rounds.length; words.innerHTML = ''; P.rounds[round].words.forEach(w => words.append(el('span', 'w', w))); pos = 0; }
+  async function demo() {
+    busy = true; renderRound();
+    for (let k = 0; k < seq().length; k++) { if (dead) return; await wait(500); lit(seq()[k], 500); words.children[k].classList.add('sung'); await wait(500); }
+    await wait(500); if (dead) return; renderRound(); busy = false;
   }
   async function press(i) {
-    if (busy) return; lit(i, 200); input.push(i);
-    const exp = round === 1 ? riff : riff.slice().reverse(), k = input.length - 1;
-    if (input[k] !== exp[k]) { fails++; input = []; tease(); if (fails >= P.slowAfterFails) { await wait(1200); if (!dead) play(true); } return; }
-    if (input.length === exp.length) {
-      busy = true;
-      if (round === 1) { Snd.win(); round = 2; input = []; status.textContent = P.backwards; await wait(1200); busy = false; }
-      else solve(2);
+    if (busy || dead) return; lit(i, 220);
+    const exp = seq();
+    if (i === exp[pos]) {
+      words.children[pos].classList.add('sung'); pos++;
+      if (pos === exp.length) { busy = true; Snd.win(); await wait(1000); if (dead) return; round++; if (round >= P.rounds.length) solve(2); else { renderRound(); busy = false; } }
+      return;
     }
+    fails++; renderRound();
+    if (fails === 3) { picks.forEach((k, j) => k.lab.textContent = B[j].name); tease(P.hint1); }
+    else if (fails === 6) { tease(P.hint2); demo(); }
+    else tease();
   }
-  play(false);
+  renderRound();
 }
 
 /* ---------- puzzle 3: fatten up (spam taps) ---------- */
@@ -429,18 +478,12 @@ function p3() {
   }
   async function end() {
     running = false; clearInterval(tickT); timer.textContent = '0';
-    const chance = Math.min(95, Math.round(P.chanceBase + P.chancePerTap * taps)); const ov = el('div', 'overlay'); ui.append(ov);
-    ov.append(el('h2', '', P.rollTitle), el('p', '', taps + ' taps = ' + chance + '%'));
-    const dc = el('canvas', 'die'); dc.width = 16; dc.height = 16; ov.append(dc); const num = el('div', 'big-num', '--'); ov.append(num);
-    const dx = dc.getContext('2d'); const face = n => {
-      dx.clearRect(0, 0, 16, 16); dx.fillStyle = '#fff'; dx.fillRect(1, 1, 14, 14); dx.fillStyle = '#14141c'; dx.fillRect(0, 2, 1, 12); dx.fillRect(15, 2, 1, 12); dx.fillRect(2, 0, 12, 1); dx.fillRect(2, 15, 12, 1);
-      const pp = { 1: [[7, 7]], 2: [[4, 4], [10, 10]], 3: [[4, 4], [7, 7], [10, 10]], 4: [[4, 4], [10, 4], [4, 10], [10, 10]], 5: [[4, 4], [10, 4], [7, 7], [4, 10], [10, 10]], 6: [[4, 3], [10, 3], [4, 7], [10, 7], [4, 11], [10, 11]] }[n];
-      pp.forEach(([a, b]) => dx.fillRect(a, b, 2, 2)); };
-    Snd.dice(); await anim(1600, p => { if (Math.floor(p * 30) % 2 === 0) { face(1 + Math.floor(Math.random() * 6)); num.textContent = Math.floor(Math.random() * 100) + '%'; } });
-    const win = Math.random() * 100 < chance; num.textContent = chance + '%'; face(win ? 6 : 1);
-    if (dead) return;
-    if (win) { ov.remove(); solve(3); }
-    else { Snd.fail(); ov.append(el('p', '', P.failLine)); ribSay('ribbit!'); Snd.croak(); ov.append(btn(P.retryButton, 'big', () => { ov.remove(); wiz.w = 1; sb.style.display = ''; timer.textContent = P.seconds; count.textContent = '0 / ' + P.tapGoal; fill.style.width = '0%'; })); }
+    const ov = el('div', 'overlay'); ui.append(ov);
+    if (taps < P.tapGoal) {
+      Snd.fail(); ribSay('ribbit!'); Snd.croak(); ov.append(el('h2', '', taps + ' / ' + P.tapGoal), el('p', '', P.notEnough));
+      ov.append(btn(P.retryButton, 'big', () => { ov.remove(); wiz.w = 1; sb.style.display = ''; timer.textContent = P.seconds; count.textContent = '0 / ' + P.tapGoal; fill.style.width = '0%'; })); return;
+    }
+    ov.remove(); if (!dead) solve(3);
   }
 }
 
@@ -461,8 +504,8 @@ function p4() {
     if (!first) { first = b; return; }
     const a = first; first = null; lock = true;
     if (a.dataset.id === b.dataset.id) { a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true; Snd.heart(); matched++; lock = false; if (matched === pairs) setTimeout(() => solve(4), 500); return; }
-    fails++; await wait(750); if (dead) return; tease(pick(P.teases)); deal();
-    if (fails >= P.previewAfterFails) showAll(P.previewAfterFailsMs, P.lookAgain); else lock = false;
+    fails++; await wait(750); if (dead) return; tease(fails === 3 || fails === 6 ? pick(P.cheers) : pick(P.teases)); deal();
+    showAll(fails >= P.previewAfterFails ? P.previewAfterFailsMs : P.previewMs, fails >= P.previewAfterFails ? P.lookAgain : P.info);
   }
   deal(); showAll(P.previewMs, P.info);
 }
@@ -476,18 +519,17 @@ function p5() {
     up.addEventListener('click', () => { Snd.click(); d[i] = (d[i] + 1) % 10; disp.textContent = d[i]; }); dn.addEventListener('click', () => { Snd.click(); d[i] = (d[i] + 9) % 10; disp.textContent = d[i]; });
     col.append(up, disp, dn); lk.append(col);
   }
-  let fails = 0; const bag = shuffle(P.bully.slice());
+  let fails = 0; const st = {};
   body.append(btn(P.openButton, 'big', () => {
     if (d.join('') === P.answer) { solve(5); return; }
-    fails++; failFx();
-    if (fails <= 2) box.set(bag.pop() || P.bully[0]); else if (fails >= 5) box.set(P.hint2); else box.set(P.hint);
+    fails++; box.set(hintStep(fails, P.bully, P.hint, P.hint2, st));
   }));
 }
 const PUZZLES = [p1, p2, p3, p4, p5];
 
 /* ---------- finale ---------- */
 function sceneFinale() {
-  ui.innerHTML = ''; resetChars({ mode: 'alive', x: 50, tx: 50, y: LH * .46, scale: 2, blood: false }); A.evil = 0; A.glitch = 0; A.hat = true; rib.on = true; let alive = false;
+  ui.innerHTML = ''; resetChars({ mode: 'alive', x: 50, tx: 50, y: LH * .46, scale: 2, blood: false }); A.evil = 0; A.glitch = 0; A.hat = false; rib.on = true; let alive = false;
   W = { draw(dt, t) {
     drawShip(PALS.fin, t); drawAngel(LW * .74, LH * .46, 2, t); drawChars(dt, t);
     if (alive && Math.random() < .03) { burst(rnd(30, LW - 30), rnd(20, LH * .4), 24); Snd.boom(); }

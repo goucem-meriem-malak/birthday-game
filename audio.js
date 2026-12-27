@@ -43,16 +43,30 @@ const Snd = (() => {
     glitch() { for (let i = 0; i < 6; i++) noise(0.06, 0.18, 2500 + i * 400, i * 0.07, 'highpass'); },
     croak(sad) {
       if (!ac || muted) return;
-      const pulse = (f0, f1, d, delay, v) => {
-        const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
-        bp.type = 'bandpass'; bp.frequency.value = sad ? 380 : 750; bp.Q.value = 2.2;
-        lfo.frequency.value = sad ? 24 : 42; lg.gain.value = v * 0.55; lfo.connect(lg); lg.connect(g.gain);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(bp); bp.connect(g); g.connect(master); o.start(t); lfo.start(t); o.stop(t + d + 0.05); lfo.stop(t + d + 0.05);
+      const grain = (f, d, delay, v, q) => {
+        const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.15, t + d);
+        bp.type = 'bandpass'; bp.frequency.value = sad ? 500 : 1000; bp.Q.value = q || 4;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + d * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(bp); bp.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
       };
-      if (sad) { pulse(150, 105, 0.5, 0, 0.3); pulse(130, 80, 0.55, 0.55, 0.28); return; }
-      pulse(120, 190, 0.1, 0, 0.35); pulse(210, 330, 0.16, 0.13, 0.4);   // "rib-bit"
+      const chirp = (f0, f1, d, delay, v) => {
+        const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
+        o.type = 'square'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+        bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 2;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(bp); bp.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
+      };
+      if (sad) { for (let i = 0; i < 6; i++) grain(110 - i * 4, 0.07, i * 0.055, 0.5, 3); chirp(220, 110, 0.35, 0.4, 0.14); return; }
+      for (let i = 0; i < 7; i++) grain(130 + i * 3, 0.035, i * 0.045, 0.55, 5);      // "rrrrib" - rolling pulses
+      chirp(260, 560, 0.12, 0.36, 0.22);                                                // "bit" - quick rising chirp
+    },
+    voice(f, d) {
+      if (!ac || muted) return; const t = ac.currentTime, o = ac.createOscillator(), v = ac.createOscillator(), vg = ac.createGain(), g = ac.createGain(), bp = ac.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = f; v.frequency.value = 5.5; vg.gain.value = f * 0.012; v.connect(vg); vg.connect(o.frequency);
+      bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 1.2;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.25, t + 0.04); g.gain.setValueAtTime(0.25, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(bp); bp.connect(g); g.connect(master); o.start(t); v.start(t); o.stop(t + d + 0.05); v.stop(t + d + 0.05);
     },
     drip() { tone(1200, 0.12, 'sine', 0.12, -700); },
     pluck(freq) {
