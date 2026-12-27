@@ -30,6 +30,16 @@ const Spr = (() => {
   const glowPatch = (col) => SPRDATA.wiz.glow.map(([x, y]) => [x, y, col]);
 
   const blinkPatch = () => SPRDATA.angel.evil.filter(p => p[1] < 30).map(([x, y]) => [x, y, y === 25 ? '#8a90b8' : '#14141c']);
+  function happyPatch() {
+    const L = SPRDATA.angel.evil.filter(p => p[1] < 30), xs = [...new Set(L.map(p => p[0]))].sort((a, b) => a - b);
+    let gi = 0, gap = 0; for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > gap) { gap = xs[i] - xs[i - 1]; gi = i; }
+    const cut = xs[gi - 1] + gap / 2, out = L.map(([x, y]) => [x, y, '#14141c']);
+    [L.filter(p => p[0] < cut), L.filter(p => p[0] >= cut)].forEach(g => {
+      const cx = Math.round(g.reduce((a, p) => a + p[0], 0) / g.length), ys = g.map(p => p[1]), ya = Math.round((Math.min(...ys) + Math.max(...ys)) / 2);
+      [[0,-1],[-1,0],[1,0],[0,0],[-2,1],[2,1],[-1,1],[1,1]].forEach(([dx, dy]) => out.push([cx + dx, ya + dy, '#f4f6ff']));
+    });
+    return out;
+  }
   const hurtPatch = () => SPRDATA.wiz.glow.map(([x, y]) => [x, y, y === 22 ? GLOW_ON : '#0b1220']);
   function cat(i) {
     const c = mk(12, 11), x = c.getContext('2d'), col = CAT_COL[i], K = '#14141c';
@@ -77,6 +87,7 @@ const Spr = (() => {
     switch (n) {
       case 'angel': return fromData(A, null, 'a0a8e8');
       case 'evil':  return fromData(A, A.evil, 'ff4a4a');
+      case 'angelH': return fromData(A, happyPatch(), 'a0a8e8');
       case 'angelK': return fromData(A, blinkPatch(), 'a0a8e8');
       case 'evilK': return fromData(A, blinkPatch(), 'ff4a4a');
       case 'headA': case 'headE': case 'headAK': case 'headEK': { const s = Spr.get((n[4] === 'A' ? 'angel' : 'evil') + (n[5] === 'K' ? 'K' : '')), hh = A.headRows + PAD + 1, c = mk(s.width, hh); c.getContext('2d').drawImage(s, 0, 0, s.width, hh, 0, 0, s.width, hh); return c; }

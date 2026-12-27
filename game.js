@@ -43,7 +43,7 @@ function txt(s, x, y, size, col, align) {
 }
 function drawShip(P, t, o) {
   o = o || {};
-  const fy = Math.floor(LH * 0.72);
+  const fy = o.fy || Math.floor(LH * 0.72);
   ctx.fillStyle = P.wall; ctx.fillRect(0, 0, LW, fy);
   for (let x = 0; x < LW; x += 36) {
     ctx.fillStyle = P.wall2; ctx.fillRect(x + 2, 6, 32, fy - 12);
@@ -85,7 +85,7 @@ function drawSpr(c, cx, by, s, o) {
 }
 const wiz = { x: 90, y: 250, tx: 90, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false, hurt: false };
 const rib = { x: 60, y: 250, on: true, fx: null, sit: false, hopT: 0, nextHop: 0, next: 0, bub: '', bubT: 0 };
-const A = { evil: 0, glitch: 0, hat: false, sing: false };
+const A = { evil: 0, glitch: 0, hat: false, sing: false, happy: false };
 
 function ribSay(text) { rib.bub = text || 'ribbit'; rib.bubT = T + 1.5; }
 function ribHop() { rib.hopT = T; ribSay('ribbit!'); Snd.croak(); }
@@ -128,7 +128,7 @@ function drawHat(cx, by, s, c) {
   R(x0 - 1.5 * s, y0 - 13 * s, 3 * s, 3 * s, '#4be0ff'); R(x0 - 5 * s, y0 - 1 * s, 10 * s, s, '#14141c');
 }
 function drawAngel(cx, by, s, t) {
-  const blink = (t % 3.4) < .14, c = Spr.get((A.evil ? 'evil' : 'angel') + (blink ? 'K' : '')), w = c.width * s, h = c.height * s;
+  const blink = (t % 3.4) < .14, c = Spr.get(A.happy ? 'angelH' : (A.evil ? 'evil' : 'angel') + (blink ? 'K' : '')), w = c.width * s, h = c.height * s;
   if (A.glitch > 0.02) {
     if (Math.random() < .25) return;
     for (let y = 0; y < c.height; y += 2) {
@@ -138,7 +138,8 @@ function drawAngel(cx, by, s, t) {
     return;
   }
   ctx.save(); ctx.translate(Math.round(cx), Math.round(by));
-  if (A.sing) ctx.rotate(Math.sin(t * 5.5) * .07);          // sways left and right while singing
+  if (A.sing) ctx.rotate(Math.sin(t * 5.5) * .07);
+  if (A.happy) { ctx.rotate(Math.sin(t * 6) * .06); ctx.translate(0, -Math.abs(Math.sin(t * 6)) * 1.6 * s); }          // sways left and right while singing
   ctx.drawImage(c, Math.round(-w / 2), Math.round(-h), w, h); if (A.hat && !A.evil) drawHat(0, 0, s, c);
   ctx.restore();
 }
@@ -333,26 +334,97 @@ async function scenePoison() {
 
 /* ---------- scene 3: hub ---------- */
 const NAMES = ['honey', 'guitar', 'fat', 'cats', 'lock'];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const R_ = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+const roomPos = { x: null, y: null };
+function stHoney(x, y, t) {
+  R_(x - 11, y - 25, 22, 26, '#14141c'); R_(x - 9, y - 23, 18, 22, '#f2a900'); R_(x - 7, y - 21, 2, 14, '#ffe08a'); R_(x - 10, y - 29, 20, 5, '#8b5a2b'); R_(x - 6, y - 14, 12, 7, '#fff7d6'); R_(x - 1, y - 12, 2, 3, '#e0224a');
+  R_(x + 5, y - 22, 3, 5 + (Math.sin(t * 2) + 1) * 3, '#f2a900'); R_(x - 14, y + 1, 28, 3, '#2b2b3a');
+  for (let i = 0; i < 4; i++) { const a = t * 2.2 + i * 1.6, bx = x + Math.cos(a) * (17 + i * 3), by = y - 34 + Math.sin(a * 1.3) * (8 + i * 2);
+    R_(bx, by, 4, 3, '#ffd23f'); R_(bx + 1, by, 1, 3, '#14141c'); R_(bx + 2, by - 1, 2, 1, Math.sin(t * 40 + i) > 0 ? '#fff' : '#9fd7ff'); }
+}
+function stGuitar(x, y, t) {
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(-.28);
+  R_(-11, -17, 22, 17, '#14141c'); R_(-9, -15, 18, 13, '#c8742f'); R_(-9, -27, 18, 12, '#14141c'); R_(-7, -25, 14, 10, '#c8742f'); R_(-4, -18, 8, 8, '#14141c'); R_(-3, -17, 6, 6, '#2b1a0e');
+  R_(-3, -60, 6, 34, '#14141c'); R_(-2, -59, 4, 32, '#7a4a2a'); R_(-4, -68, 8, 9, '#4a2f1a'); R_(0, -56, 1, 40, '#ddd'); ctx.restore();
+  const cols = ['#ffd23f', '#4be0ff', '#ff8fc7', '#9dff6b'];
+  for (let i = 0; i < 4; i++) { const p = (t * .45 + i * .25) % 1, nx = x - 8 + Math.sin(t * 2 + i * 1.7) * 7 - p * 14, ny = y - 62 - p * 46;
+    ctx.globalAlpha = 1 - p; const c = cols[i]; R_(nx, ny + 5, 4, 3, c); R_(nx + 3, ny, 1, 7, c); R_(nx + 3, ny, 4, 1, c); ctx.globalAlpha = 1; }
+}
+function stKebab(x, y, t) {
+  R_(x - 22, y, 44, 7, '#14141c'); R_(x - 21, y + 1, 42, 5, '#3a3f55'); R_(x - 19, y + 1, 38, 2, Math.sin(t * 9) > 0 ? '#ff8a2a' : '#ff4b2a');
+  const mc = ['#8b3a1e', '#5fbf5f', '#c0392b', '#e8a33d', '#8b3a1e'];
+  for (let k = 0; k < 3; k++) { const sx = x - 12 + k * 12; R_(sx, y - 40, 1, 42, '#c9a66b'); for (let j = 0; j < 5; j++) { R_(sx - 3, y - 36 + j * 7, 7, 7, '#14141c'); R_(sx - 2, y - 35 + j * 7, 5, 5, mc[(j + k) % 5]); } }
+  for (let i = 0; i < 3; i++) { const p = (t * .5 + i * .33) % 1; ctx.globalAlpha = .5 * (1 - p); R_(x - 10 + i * 10 + Math.sin(t * 3 + i) * 3, y - 44 - p * 26, 4, 4, '#cfcfcf'); ctx.globalAlpha = 1; }
+}
+function stCats(x, y, t) {
+  R_(x - 34, y - 2, 68, 12, '#14141c'); R_(x - 32, y, 64, 8, '#ff8fc7'); R_(x - 28, y + 2, 56, 4, '#ffb3dc');
+  [[-16, 0, 0], [3, 1, 1], [-7, -9, 2], [17, -3, 3]].forEach(([ox, oy, id], i) => { const bob = Math.sin(t * 2 + i * 1.3) * 1; ctx.drawImage(Spr.get('cat' + id), Math.round(x + ox - 12), Math.round(y + oy - 20 + bob), 24, 22); });
+  for (let i = 0; i < 2; i++) { const p = (t * .35 + i * .5) % 1; ctx.globalAlpha = 1 - p; ctx.drawImage(Spr.get('heartF'), Math.round(x - 6 + i * 16 + Math.sin(t * 2 + i) * 3), Math.round(y - 30 - p * 24)); ctx.globalAlpha = 1; }
+  txt('z', x - 4 + Math.sin(t * 2) * 2, y - 34 - (t * 6 % 12), 8, '#fff');
+}
+function stDoor(x, W0, t, open) {
+  R_(x - 22, W0 - 58, 44, 58, '#14141c');
+  if (open) { R_(x - 19, W0 - 55, 38, 55, '#02030a'); stars.slice(0, 10).forEach(s => R_(x - 19 + ((s.x * 3) % 38), W0 - 55 + (s.y % 30), 1, 1, s.c)); R_(x - 19, W0 - 24, 38, 24, '#3a3f4a'); for (let i = 0; i < 4; i++) R_(x - 1, W0 - 22 + i * 6, 2, 3, '#f5c518'); R_(x - 19, W0 - 55, 6, 55, '#5b6578'); }
+  else {
+    R_(x - 19, W0 - 55, 38, 55, '#4a5568'); R_(x - 17, W0 - 53, 34, 51, '#5b6578'); R_(x - 17, W0 - 53, 34, 4, '#f5c518'); for (let i = 0; i < 6; i++) R_(x - 17 + i * 6, W0 - 53, 3, 4, '#14141c');
+    R_(x - 12, W0 - 42, 24, 12, '#3a4252'); R_(x - 9, W0 - 40, 18, 3, '#4be0ff');
+    R_(x - 6, W0 - 25, 12, 11, '#14141c'); R_(x - 5, W0 - 24, 10, 9, '#f5c518'); R_(x - 1, W0 - 21, 2, 4, '#14141c');
+    R_(x - 5, W0 - 34, 10, 10, '#14141c'); R_(x - 3, W0 - 33, 2, 9, '#cfd8e3'); R_(x + 1, W0 - 33, 2, 9, '#cfd8e3'); R_(x - 3, W0 - 33, 6, 2, '#cfd8e3');
+  }
+}
 function sceneHub(first) {
   if (S.cleanup) { S.cleanup(); S.cleanup = null; }
-  resetChars({ mode: 'ghost', alpha: 1, y: LH * .9, x: LW / 2, tx: LW / 2, scale: 2, blood: true }); A.evil = 0; A.glitch = 0; A.hat = false;
-  W = { tapMove: true, draw(dt, t) { drawShip(PALS.hub, t); drawChars(dt, t); } };
+  resetChars({ mode: 'ghost', alpha: 1, scale: 1, blood: true }); A.evil = 0; A.glitch = 0; A.hat = false; A.happy = false; A.sing = false;
+  const W0 = Math.round(LH * .26), F1 = Math.round(LH * .74), allFour = [1, 2, 3, 4].every(n => S.done[n]);
+  const ST = [{ n: 1, x: 32, y: W0 + 30, f: stHoney, my: -42 }, { n: 2, x: 150, y: W0 + 40, f: stGuitar, my: -84 }, { n: 3, x: 32, y: F1 - 30, f: stKebab, my: -52 }, { n: 4, x: 146, y: F1 - 16, f: stCats, my: -44 }];
+  ST.forEach(s => { s.ix = s.x + (s.x < 90 ? 28 : -28); s.iy = Math.min(F1 - 8, s.y + 6); });
+  ST.push({ n: 5, x: 90, y: W0, ix: 90, iy: W0 + 34, my: -64 });
+  wiz.scale = 1; wiz.x = wiz.tx = roomPos.x == null ? 90 : roomPos.x; wiz.y = roomPos.y == null ? F1 - 30 : roomPos.y; rib.x = wiz.x - 30; rib.y = wiz.y;
+  const joy = { x: 0, y: 0 }, keys = { l: 0, r: 0, u: 0, d: 0 }; let near = null, shown = -1;
   const top = el('div', 'top'); top.append(makeHud()); ui.append(top);
-  const cons = el('div', 'cons'); ui.append(cons);
-  const allFour = [1, 2, 3, 4].every(n => S.done[n]);
-  for (let n = 1; n <= 5; n++) {
-    const b = el('button', 'con'); b.type = 'button'; const locked = n === 5 && !allFour;
-    if (S.done[n]) b.classList.add('done'); if (locked) b.classList.add('locked');
-    b.append(el('b', '', locked ? 'X' : '0' + n), el('span', '', locked ? 'LOCKED' : C.puzzles[NAMES[n - 1]].title));
-    b.addEventListener('click', () => { Snd.click(); if (locked) { tease(C.lockedTease); return; } go(() => PUZZLES[n - 1]()); });
-    cons.append(b);
-  }
+  const ctrl = el('div', 'ctrl'); ctrl.style.height = ((LH - F1) / LH * 100) + '%'; ui.append(ctrl);
+  const base = el('div', 'joy'), knob = el('div', 'knob'); base.append(knob); ctrl.append(base);
+  let act = false;
+  const setJ = e => { const r = base.getBoundingClientRect(), m = r.width / 2; let dx = e.clientX - (r.left + m), dy = e.clientY - (r.top + m); const d = Math.hypot(dx, dy); if (d > m) { dx *= m / d; dy *= m / d; } joy.x = dx / m; joy.y = dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; };
+  base.addEventListener('pointerdown', e => { e.preventDefault(); act = true; base.setPointerCapture(e.pointerId); setJ(e); });
+  base.addEventListener('pointermove', e => { if (act) setJ(e); });
+  const rel = () => { act = false; joy.x = joy.y = 0; knob.style.transform = ''; };
+  base.addEventListener('pointerup', rel); base.addEventListener('pointercancel', rel);
+  const pb = btn('', 'playbtn', () => {
+    if (!near) return; roomPos.x = wiz.x; roomPos.y = wiz.y;
+    if (near.n === 5 && !allFour) { tease(C.lockedTease); return; }
+    go(() => PUZZLES[near.n - 1]());
+  }); pb.classList.add('off'); ctrl.append(pb);
+  const kd = (e, v) => { const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' }[e.key]; if (k) { keys[k] = v; e.preventDefault(); } if (v && (e.key === 'Enter' || e.key === ' ') && near) pb.click(); };
+  const kdn = e => kd(e, 1), kup = e => kd(e, 0); document.addEventListener('keydown', kdn); document.addEventListener('keyup', kup);
+  S.cleanup = () => { document.removeEventListener('keydown', kdn); document.removeEventListener('keyup', kup); };
+  W = { draw(dt, t) {
+    let jx = joy.x + keys.r - keys.l, jy = joy.y + keys.d - keys.u; const m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; }
+    if (m > .08) { wiz.x = clamp(wiz.x + jx * 62 * dt, 20, LW - 20); wiz.y = clamp(wiz.y + jy * 50 * dt, W0 + 22, F1 - 6); if (Math.abs(jx) > .2) wiz.face = jx > 0 ? 1 : -1; }
+    wiz.tx = wiz.x; roomPos.x = wiz.x; roomPos.y = wiz.y;
+    drawShip(PALS.hub, t, { fy: W0 });
+    R_(0, F1, LW, LH - F1, '#0b0f1a'); R_(0, F1, LW, 3, '#f5c518'); R_(0, F1 + 3, LW, 2, '#14141c');
+    ST.forEach(s => { if (s.n === 5) stDoor(s.x, W0, t, allFour); else s.f(s.x, s.y, t); });
+    near = null;
+    ST.forEach(s => {
+      const locked = s.n === 5 && !allFour, done = S.done[s.n], d = Math.hypot(wiz.x - s.ix, (wiz.y - s.iy) * 1.6);
+      if (d < 22) near = s;
+      ctx.strokeStyle = done ? '#4be04b' : locked ? '#777' : '#ffd23f'; ctx.globalAlpha = .55 + .35 * Math.sin(t * 4); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(s.ix, s.iy, 15, 5, 0, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+      const my = s.y + s.my + (done ? 0 : Math.sin(t * 5) * 2);
+      if (done) { R_(s.x - 1, my, 2, 7, '#4be04b'); R_(s.x - 4, my + 4, 3, 2, '#4be04b'); R_(s.x + 1, my - 3, 3, 2, '#4be04b'); R_(s.x + 3, my - 5, 3, 2, '#4be04b'); }
+      else if (!locked) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(s.x - 5, my); ctx.lineTo(s.x + 5, my); ctx.lineTo(s.x, my + 6); ctx.fill(); }
+    });
+    const id = near ? near.n : 0;
+    if (id !== shown) { shown = id; pb.classList.toggle('off', !id); pb.textContent = !id ? 'WALK TO A SPOT' : (near.n === 5 && !allFour) ? 'LOCKED' : (S.done[id] ? 'REPLAY ' : 'PLAY ') + (near.n === 5 && !allFour ? '' : C.puzzles[NAMES[id - 1]].title); }
+    drawChars(dt, t);
+  } };
   if (first) say([['Angel (voice)', C.hubTaunt]]);
 }
 cv.addEventListener('pointerdown', e => {
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * LW, y = (e.clientY - r.top) / r.height * LH;
-  if (rib.on && Math.abs(x - rib.x) < 20 && Math.abs(y - (rib.y - 10)) < 22) { ribHop(); return; }
-  if (W.tapMove) wiz.tx = x;
+  if (rib.on && Math.abs(x - rib.x) < 20 && Math.abs(y - (rib.y - 10)) < 22) ribHop();
 });
 
 function shell(n, title, pal, o) {
@@ -540,6 +612,7 @@ function sceneFinale() {
   setTimeout(() => say(C.finale.lines.map(l => ['Angel', l]), showMessage), 1400);
 }
 function showMessage() {
+  A.happy = true;
   const ov = el('div', 'overlay end'); const m = el('div', 'msg', C.finale.message); m.append(el('div', 'sig', '- ' + C.finale.signature));
   ov.append(m, btn(C.finale.playAgain, 'big', () => location.reload())); ui.append(ov);
 }
