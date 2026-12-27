@@ -176,7 +176,7 @@ const CONFIG = {
       ],
       hint: "The number isn't moving. YOU ARE.",
       hint2: "One too many times?",
-      hint3: "Your lucky day... and then the first one again..",   // fails 1-2 bully, 3 hint, 4-5 bully, 6 hint2, then random teases
+      hint3: "Your lucky day... and then the first one again..",   // fails 1-2 bully, 3 hint, 4-5 bully, 6 hint2, 9 hint3, then random teases
       openButton: "OPEN"
     }
   },
@@ -191,14 +191,12 @@ const CONFIG = {
     { name: "B4",  freq: 493.88, color: "#ff8a2a" }
   ],
 
-  /* (win messages now live inside each puzzle: puzzles.<name>.win) */
-
-  /* Sung before the wish: one word per note, 4 lines (last word is the name) */
+  /* Sung before the wish: one word per note, one row per line (last word is the name) */
   birthdaySong: [
     ["Hap","py","birth","day","to","you"],
     ["Hap","py","birth","day","to","you"],
     ["Happy","birth","day,"],
-    ["Happy","birth","day"],
+    ["happy","birth","day"],
     ["Hap","py","birth","day","to","WIZ"]
   ],
 

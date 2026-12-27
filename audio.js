@@ -68,6 +68,15 @@ const Snd = (() => {
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.25, t + 0.04); g.gain.setValueAtTime(0.25, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(bp); bp.connect(g); g.connect(master); o.start(t); v.start(t); o.stop(t + d + 0.05); v.stop(t + d + 0.05);
     },
+    meow() {
+      if (!ac || muted) return; const k = 0.9 + Math.random() * 0.3, t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(520 * k, t); o.frequency.linearRampToValueAtTime(900 * k, t + 0.14); o.frequency.linearRampToValueAtTime(760 * k, t + 0.3); o.frequency.exponentialRampToValueAtTime(420 * k, t + 0.6);
+      bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(1900, t + 0.2); bp.frequency.linearRampToValueAtTime(1000, t + 0.6);
+      lfo.frequency.value = 7; lg.gain.value = 14; lfo.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.06); g.gain.setValueAtTime(0.45, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      o.connect(bp); bp.connect(g); g.connect(master); o.start(t); lfo.start(t); o.stop(t + 0.7); lfo.stop(t + 0.7);
+    },
     drip() { tone(1200, 0.12, 'sine', 0.12, -700); },
     pluck(freq) {
       if (!ac || muted) return;

@@ -124,3 +124,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kbox .w{color:#5b6090;margin:0 4px}.kbox .w.sung{color:var(--gold)}
 .praise{display:flex;flex-direction:column;align-items:center;gap:14px}
 .praise .apt{flex:none;width:calc(96 * var(--u));min-width:80px}
+
+.abox.hint{animation:hintflick .5s steps(1) infinite}
+.abox.hint .atx{color:#4be0ff}
+@keyframes hintflick{0%{background:#0b4a7a;border-color:#4be0ff}50%{background:#7a5a00;border-color:#ffd23f}}

@@ -194,21 +194,21 @@ function say(lines, done, hook) {
 }
 function angelBox(text) {
   const root = el('div', 'abox'), pt = el('div', 'apt'), tx = el('div', 'atx', text); pt.append(headCanvas()); root.append(pt, tx);
-  curBox = { root, base: text, set(t) { tx.textContent = t; Snd.blip(); } }; return curBox;
+  curBox = { root, base: text, set(t, hint) { tx.textContent = t; root.classList.toggle('hint', !!hint); Snd.blip(); } }; return curBox;
 }
 /* fails 1-2 bully, 3 hint1, 4-5 bully, 6 hint2, then random teases from the big list */
-function hintStep(f, bully, hint1, hint2, st) {
-  failFx();
-  if (f === 3) return hint1; if (f === 6) return hint2;
-  if (f > 6) return pick(C.teases);
+function hintStep(f, bully, hint1, hint2, st, hint3) {
+  failFx(); st.hint = true;
+  if (f === 3) return hint1; if (f === 6) return hint2; if (f === 9 && hint3) return hint3;
+  st.hint = false; if (f > 6) return pick(C.teases);
   let m; do { m = pick(bully); } while (bully.length > 1 && m === st.last); st.last = m; return m;
 }
 function failFx() { Snd.fail(); setTimeout(() => Snd.croak(), 200); ribSay('ribbit!'); }
 let tzTimer, boxTimer, curBox = null;
-function tease(msg) {
+function tease(msg, isHint) {
   msg = msg || pick(C.teases); Snd.fail(); setTimeout(() => Snd.croak(), 200); ribSay('ribbit!');
   if (curBox && document.body.contains(curBox.root)) {          // Angel is on screen: change his own box, no floating message
-    curBox.set(msg); clearTimeout(boxTimer); const b = curBox; boxTimer = setTimeout(() => { if (document.body.contains(b.root)) b.set(b.base); }, 4500);
+    curBox.set(msg, isHint); clearTimeout(boxTimer); const b = curBox; boxTimer = setTimeout(() => { if (document.body.contains(b.root)) b.set(b.base); }, isHint ? 7000 : 4500);
     return;
   }
   tz.textContent = msg; tz.classList.add('show'); clearTimeout(tzTimer); tzTimer = setTimeout(() => tz.classList.remove('show'), 3200);
@@ -284,9 +284,9 @@ function sceneCake() {
   sing(() => say([['Angel', C.cake.wish]], micIntro));
 }
 function sing(done) {
-  const NT = [[392,392,440,392,523.25,493.88], [392,392,440,392,587.33,523.25], [392,392,784,659.25,523.25,493.88,440,440], [698.46,698.46,659.25,523.25,587.33,523.25]];
-  const DU = [[.32,.2,.5,.5,.5,1], [.32,.2,.5,.5,.5,1], [.32,.2,.5,.5,.4,.2,.5,1], [.32,.2,.5,.5,.5,1.3]];
-  const kb = el('div', 'kbox'), sp = []; C.birthdaySong.forEach((ln, li) => { if (li) kb.append(el('br')); ln.forEach((w, i) => { const e = el('span', 'w', w); kb.append(e); sp.push([e, NT[li][i], DU[li][i]]); }); });
+  const NT = [[392,392,440,392,523.25,493.88], [392,392,440,392,587.33,523.25], [392,784,659.25], [523.25,493.88,440], [698.46,698.46,659.25,523.25,587.33,523.25]];
+  const DU = [[.32,.2,.5,.5,.5,1], [.32,.2,.5,.5,.5,1], [.4,.5,.9], [.5,.5,1], [.32,.2,.5,.5,.5,1.3]];
+  const kb = el('div', 'kbox'), sp = []; C.birthdaySong.forEach((ln, li) => { if (li) kb.append(el('br')); ln.forEach((w, i) => { const e = el('span', 'w', w); kb.append(e); sp.push([e, (NT[li] || [])[i] || 392, (DU[li] || [])[i] || .5]); }); });
   ui.append(kb); let dead = false; A.sing = true;
   const fin = () => { if (dead) return; dead = true; A.sing = false; kb.remove(); done(); };
   kb.addEventListener('pointerdown', e => { e.stopPropagation(); fin(); });
@@ -401,7 +401,7 @@ function p1() {
     if (val.length < 5) { box.set('5 letters, princess. Count them.'); failFx(); return; }
     const v = val.join('');
     if (v === P.answer) { solve(1); return; }
-    fails++; let m = hintStep(fails, P.bully, P.hint, P.hint2, st); if (v === P.near && fails !== 6 && fails < 7) m = P.nearMsg; box.set(m);
+    fails++; let m = hintStep(fails, P.bully, P.hint, P.hint2, st); if (v === P.near && fails !== 6 && fails < 7) { m = P.nearMsg; st.hint = true; } box.set(m, st.hint);
     val.length = 0; draw();
   }
   hb.addEventListener('click', submit);
@@ -436,8 +436,8 @@ function p2() {
       return;
     }
     fails++; renderRound();
-    if (fails === 3) { picks.forEach((k, j) => k.lab.textContent = B[j].name); tease(P.hint1); }
-    else if (fails === 6) { tease(P.hint2); demo(); }
+    if (fails === 3) { picks.forEach((k, j) => k.lab.textContent = B[j].name); tease(P.hint1, true); }
+    else if (fails === 6) { tease(P.hint2, true); demo(); }
     else tease();
   }
   renderRound();
@@ -498,14 +498,14 @@ function p4() {
     const ids = []; for (let i = 0; i < pairs; i++) ids.push(i, i); shuffle(ids); grid.innerHTML = ''; matched = 0; first = null;
     cards = ids.map(id => { const b = el('button', 'card'); b.type = 'button'; const c = el('canvas'); c.width = 12; c.height = 11; c.getContext('2d').drawImage(Spr.get('cat' + id), 0, 0); b.append(c); b.dataset.id = id; b.addEventListener('click', () => tap(b)); grid.append(b); return b; });
   }
-  async function showAll(ms, msg) { lock = true; box.set(msg); cards.forEach(c => c.classList.add('up')); await wait(ms); if (dead) return; cards.forEach(c => c.classList.remove('up')); box.set(P.info); lock = false; }
+  async function showAll(ms, msg, delay) { lock = true; if (msg && !delay) box.set(msg); else if (msg) setTimeout(() => { if (!dead) box.set(msg); }, delay); cards.forEach(c => c.classList.add('up')); await wait(ms); if (dead) return; cards.forEach(c => c.classList.remove('up')); lock = false; }
   async function tap(b) {
     if (lock || b.classList.contains('up')) return; Snd.click(); b.classList.add('up');
     if (!first) { first = b; return; }
     const a = first; first = null; lock = true;
-    if (a.dataset.id === b.dataset.id) { a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true; Snd.heart(); matched++; lock = false; if (matched === pairs) setTimeout(() => solve(4), 500); return; }
+    if (a.dataset.id === b.dataset.id) { a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true; Snd.meow(); matched++; lock = false; if (matched === pairs) setTimeout(() => solve(4), 500); return; }
     fails++; await wait(750); if (dead) return; tease(fails === 3 || fails === 6 ? pick(P.cheers) : pick(P.teases)); deal();
-    showAll(fails >= P.previewAfterFails ? P.previewAfterFailsMs : P.previewMs, fails >= P.previewAfterFails ? P.lookAgain : P.info);
+    fails >= P.previewAfterFails ? showAll(P.previewAfterFailsMs, P.lookAgain, 2600) : showAll(P.previewMs, null);
   }
   deal(); showAll(P.previewMs, P.info);
 }
@@ -522,7 +522,7 @@ function p5() {
   let fails = 0; const st = {};
   body.append(btn(P.openButton, 'big', () => {
     if (d.join('') === P.answer) { solve(5); return; }
-    fails++; box.set(hintStep(fails, P.bully, P.hint, P.hint2, st));
+    fails++; { const m = hintStep(fails, P.bully, P.hint, P.hint2, st, P.hint3); box.set(m, st.hint); }
   }));
 }
 const PUZZLES = [p1, p2, p3, p4, p5];
