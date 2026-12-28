@@ -27,8 +27,8 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "krkrkr, You and your weakass immune system again...",
     "You never learned not to trust strangers?",
+    "krkrkr, You and your weakass immune system again...",
     "My poor VICTORian child."
   ],
 
@@ -48,7 +48,7 @@ const CONFIG = {
     "Losers are fat btw.",
     "Ribbit just lost respect for you.",
     "This is getting concerning, ngl",
-    "Disappointing the VICTORs, the EDWARDs, the kings AND the slaves.",
+    "Disappointing the VICTORs AND the EDWARDs",
     "You had ONE job",
     "A tragic performance, truly.",
     "Ribbit is considering legal action.",
@@ -132,7 +132,7 @@ const CONFIG = {
       win: "Being a fatty finally came in handy",
       info: "The fatter, the better",
       seconds: 10,
-      tapGoal: 70,              // reach this many taps in time = win, fewer = lose
+      tapGoal: 60,              // reach this many taps in time = win, fewer = lose
       notEnough: "Not enough. Weak little fingers.",
       startButton: "START",
       tapButton: "TAP TAP TAP!",
@@ -140,7 +140,7 @@ const CONFIG = {
     },
     cats: {
       title: "MIJAU",
-      win: "Meow or Meow Meow",
+      win: "__me_e_ow__ or meowmeow",
       info: "Match the mijau",
       lookAgain: "Look closely. 5 seconds.",
       /* fails 3 and 6 show an encouraging line instead of a tease */
@@ -198,7 +198,7 @@ const CONFIG = {
     ["Hap","py","birth","day","to","you"],
     ["Hap","py","birth","day","to","you"],
     ["Happy","birth","day,"],
-    ["Happy","birth","day ^^"],
+    ["happy","birth","day"],
     ["Hap","py","birth","day","to","WIZ"]
   ],
 
@@ -207,7 +207,7 @@ const CONFIG = {
       "Okay, okay... you did it.",
       "The cake was fine. I just wanted to see you die."
     ],
-    message: "Happy birthday to the one and only mf wizard. Wishing you a year of getting taller, fatTER, and happier. Grow older so you can feed more people their own hearts krkrkr. Smell you later, my honey bunny.",
+    message: "Happy birthday to the one and only mf wizard. I wish you to get taller, fatTER, and happier. Get older so you can feed more people their own hearts krkrkr. Smell you later my princess.",
     signature: "Ribbit",
     playAgain: "Play again"
   }
