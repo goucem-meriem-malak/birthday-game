@@ -79,11 +79,11 @@ function space(t) {
 
 /* ---------- characters ---------- */
 function drawSpr(c, cx, by, s, o) {
-  o = o || {}; const w = c.width * s * (o.sx || 1), h = c.height * s;
+  o = o || {}; const w = c.width * s * (o.sx || 1), h = c.height * s * (o.sy || 1);
   ctx.save(); ctx.globalAlpha = o.a == null ? 1 : o.a; ctx.translate(Math.round(cx), Math.round(by));
-  if (o.rot) ctx.rotate(o.rot); ctx.drawImage(c, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h)); ctx.restore();
+  if (o.rot) ctx.rotate(o.rot); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(c, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h)); ctx.restore();
 }
-const wiz = { x: 90, y: 250, tx: 90, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false, hurt: false };
+const wiz = { x: 90, y: 250, tx: 90, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false, hurt: false, moving: false };
 const rib = { x: 60, y: 250, on: true, fx: null, sit: false, hopT: 0, nextHop: 0, next: 0, bub: '', bubT: 0 };
 const A = { evil: 0, glitch: 0, hat: false, sing: false, happy: false };
 
@@ -94,18 +94,18 @@ function drawChars(dt, t) {
   if (Math.abs(dx) > 1) { wiz.x += Math.sign(dx) * Math.min(Math.abs(dx), 55 * dt); wiz.face = dx > 0 ? 1 : -1; }
   const sc = wiz.scale, floaty = wiz.mode === 'ghost';
   const c = Spr.get((wiz.blood ? 'blood' : 'wiz') + (wiz.hurt ? 'H' : (Math.sin(t * 5) > 0 ? 'B' : 'D')));
-  const bob = floaty ? Math.sin(t * 2.2) * 2.5 : 0, w = c.width * sc * wiz.w, h = c.height * sc;
+  const ph = t * 13, mv = wiz.moving, bob = mv ? Math.abs(Math.sin(ph)) * 3.2 : (floaty ? Math.sin(t * 2.2) * 2.5 : 0), w = c.width * sc * wiz.w, h = c.height * sc;
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(Math.round(wiz.x - w / 3), Math.round(wiz.y), Math.round(w * 2 / 3), 3);
   let cx = wiz.x, by = wiz.y - bob;
   if (wiz.rot) { const k = Math.abs(wiz.rot) / (Math.PI / 2); cx += -Math.sign(wiz.rot) * h / 2 * k; by -= w / 2 * k; }
-  drawSpr(c, cx, by, sc, { a: wiz.alpha, sx: wiz.w, rot: wiz.rot });
+  drawSpr(c, cx, by, sc, { a: wiz.alpha, sx: wiz.w * (mv ? 1 + Math.sin(ph * 2) * .03 : 1), sy: mv ? 1 - Math.sin(ph * 2) * .035 : 1, rot: wiz.rot || (mv ? Math.sin(ph) * .08 : 0), flip: wiz.face > 0 });
   if (rib.on) {
-    const rs = Math.max(1, sc - 1), rc = Spr.get('ribbit'), rw = rc.width * rs, rh = rc.height * rs;
+    const rs = Math.max(1, sc - 1) * (rib.k || 1), rc = Spr.get('ribbit'), rw = rc.width * rs, rh = rc.height * rs;
     let fx = rib.fx != null ? rib.fx : wiz.x - wiz.face * (w / 2 + rw / 2 - 2);
     fx = Math.max(rw / 2 + 2, Math.min(LW - rw / 2 - 2, fx));
     rib.x += (fx - rib.x) * Math.min(1, dt * 3); rib.y += (wiz.y - rib.y) * Math.min(1, dt * 3);
     if (t > rib.nextHop) { rib.hopT = t; rib.nextHop = t + rnd(1.8, 4); }
-    const hp = t - rib.hopT, hop = hp < .4 ? Math.sin(hp / .4 * Math.PI) * 8 : 0;
+    const hp = t - rib.hopT, hop = wiz.moving ? Math.abs(Math.sin(t * 11 + 1)) * 5 : (hp < .4 ? Math.sin(hp / .4 * Math.PI) * 8 : 0);
     if (t > rib.next) { rib.next = t + rnd(6, 10); ribSay('ribbit'); Snd.croak(); }
     const ry = rib.y - hop - (rib.sit ? 0 : Math.abs(Math.sin(t * 5)) * .8);
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(Math.round(rib.x - rw / 3), Math.round(rib.y), Math.round(rw * 2 / 3), 2);
@@ -223,7 +223,7 @@ function makeHud() {
 function refreshHud() { hudCanvases.forEach((c, i) => { const x = c.getContext('2d'); x.clearRect(0, 0, 7, 6); x.drawImage(Spr.get(S.hearts[i] ? 'heartF' : 'heartE'), 0, 0); }); }
 function resetChars(o) {
   Object.assign(wiz, { x: 40, tx: 40, y: LH * 0.9, scale: 2, alpha: 1, w: 1, face: 1, mode: 'ghost', rot: 0, blood: false, hurt: false }, o || {});
-  Object.assign(rib, { x: wiz.x - 25, y: wiz.y, fx: null, sit: false, on: true, next: T + rnd(3, 6) });
+  Object.assign(rib, { k: 1, x: wiz.x - 25, y: wiz.y, fx: null, sit: false, on: true, next: T + rnd(3, 6) });
 }
 
 /* ---------- scene: title ---------- */
@@ -373,14 +373,39 @@ function stDoor(x, W0, t, open) {
     R_(x - 5, W0 - 34, 10, 10, '#14141c'); R_(x - 3, W0 - 33, 2, 9, '#cfd8e3'); R_(x + 1, W0 - 33, 2, 9, '#cfd8e3'); R_(x - 3, W0 - 33, 6, 2, '#cfd8e3');
   }
 }
+function drawRoom(t, W0, F1) {
+  const P = PALS.hub;
+  R_(0, 0, LW, W0, '#1b2750');
+  for (let x = 0; x < LW; x += 30) { R_(x + 2, 22, 26, W0 - 26, '#243364'); R_(x + 2, 22, 26, 1, '#3d52a0'); R_(x, 0, 2, W0, '#101936'); }
+  R_(0, 6, LW, 5, '#101936'); R_(0, 7, LW, 3, '#38498f'); R_(0, 8, LW, 1, '#6b82e8'); for (let x = 10; x < LW; x += 44) R_(x, 4, 4, 9, '#8a96c8');
+  [30, 150].forEach((lx, i) => { R_(lx - 8, 12, 16, 4, '#8a96c8'); R_(lx - 6, 16, 12, 3, Math.sin(t * 2 + i * 3) > -.7 ? '#fff3a8' : '#8a7a3a');
+    ctx.globalAlpha = .08; ctx.fillStyle = '#fff3a8'; ctx.beginPath(); ctx.moveTo(lx - 5, 19); ctx.lineTo(lx + 5, 19); ctx.lineTo(lx + 28, F1 - 4); ctx.lineTo(lx - 28, F1 - 4); ctx.fill(); ctx.globalAlpha = 1; });
+  const wy = Math.floor(LH * .13); R_(8, wy - 3, 44, 30, '#8a96c8'); R_(10, wy - 1, 40, 26, '#14141c'); R_(12, wy + 1, 36, 22, '#02030a');
+  stars.forEach(s => R_(12 + ((s.x - t * s.s * .6) % 36 + 36) % 36, wy + 1 + s.y % 22, 1, 1, s.c)); R_(30, wy - 1, 1, 26, '#8a96c8');
+  R_(LW - 48, wy, 38, 22, '#14141c'); ctx.globalAlpha = .5 + .3 * Math.sin(t * 2); R_(LW - 46, wy + 2, 34, 18, P.glow); ctx.globalAlpha = 1; for (let i = 0; i < 4; i++) R_(LW - 44 + i * 8, wy + 6, 5, 2, '#14141c');
+  for (let i = 0; i < 4; i++) R_(62 + i * 12, wy + 2, 4, 4, Math.sin(t * 3 + i * 1.7) > 0 ? P.light : '#2a2a3a');
+  R_(0, W0 - 5, LW, 5, '#14141c'); for (let x = -6; x < LW; x += 12) { ctx.fillStyle = '#f5c518'; ctx.beginPath(); ctx.moveTo(x, W0); ctx.lineTo(x + 6, W0); ctx.lineTo(x + 10, W0 - 5); ctx.lineTo(x + 4, W0 - 5); ctx.fill(); }
+  for (let y = W0, r = 0; y < F1; y += 14, r++) for (let x = (r % 2) * 14 - 14; x < LW; x += 28) { R_(x, y, 14, 14, '#1a2447'); R_(x + 14, y, 14, 14, '#16203f'); R_(x, y, 28, 1, 'rgba(120,140,220,.12)'); R_(x + 14, y, 1, 14, 'rgba(0,0,0,.25)'); }
+  R_(36, W0 + 10, LW - 72, F1 - W0 - 18, '#10193a'); R_(38, W0 + 12, LW - 76, F1 - W0 - 22, '#1d2d5c'); R_(42, W0 + 16, LW - 84, F1 - W0 - 30, '#1a2755');
+  for (let i = 0; i < 5; i++) R_(42, W0 + 16 + i * ((F1 - W0 - 30) / 5), LW - 84, 1, '#2c418a');
+  R_(0, W0, 7, F1 - W0, '#0e1530'); R_(LW - 7, W0, 7, F1 - W0, '#0e1530'); for (let y = W0 + 10; y < F1; y += 30) { R_(2, y, 3, 3, '#8a96c8'); R_(LW - 5, y, 3, 3, '#8a96c8'); }
+  const gr = ctx.createRadialGradient(LW / 2, (W0 + F1) / 2, 40, LW / 2, (W0 + F1) / 2, 190); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,8,.55)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, LW, F1);
+}
+function plate(cx, cy, state, near, t) {          // glowing floor pad: yellow=ready, green=done, grey=locked
+  const col = state === 'done' ? '#4be04b' : state === 'lock' ? '#6b7088' : '#ffd23f', pul = .55 + .35 * Math.sin(t * 4) + (near ? .3 : 0);
+  for (let r = -5; r <= 5; r++) { const w = (6 - Math.abs(r)) * 5; R_(cx - w - 2, cy + r - 1, w * 2 + 4, 3, '#05070f'); }
+  ctx.globalAlpha = Math.min(1, pul); for (let r = -4; r <= 4; r++) { const w = (5 - Math.abs(r)) * 5; R_(cx - w, cy + r, w * 2, 1, col); } ctx.globalAlpha = 1;
+  for (let r = -3; r <= 3; r++) { const w = (4 - Math.abs(r)) * 5; R_(cx - w + 1, cy + r, w * 2 - 2, 1, '#0b1024'); }
+  if (state !== 'lock') { ctx.globalAlpha = Math.min(1, pul); R_(cx - 2, cy - 1, 4, 2, col); R_(cx - 1, cy - 2, 2, 4, col); ctx.globalAlpha = 1; }
+}
 function sceneHub(first) {
   if (S.cleanup) { S.cleanup(); S.cleanup = null; }
-  resetChars({ mode: 'ghost', alpha: 1, scale: 1, blood: true }); A.evil = 0; A.glitch = 0; A.hat = false; A.happy = false; A.sing = false;
+  resetChars({ mode: 'alive', alpha: 1, scale: 1, blood: true }); A.evil = 0; A.glitch = 0; A.hat = false; A.happy = false; A.sing = false;
   const W0 = Math.round(LH * .26), F1 = Math.round(LH * .74), allFour = [1, 2, 3, 4].every(n => S.done[n]);
   const ST = [{ n: 1, x: 32, y: W0 + 30, f: stHoney, my: -42 }, { n: 2, x: 150, y: W0 + 40, f: stGuitar, my: -84 }, { n: 3, x: 32, y: F1 - 30, f: stKebab, my: -52 }, { n: 4, x: 146, y: F1 - 16, f: stCats, my: -44 }];
   ST.forEach(s => { s.ix = s.x + (s.x < 90 ? 28 : -28); s.iy = Math.min(F1 - 8, s.y + 6); });
   ST.push({ n: 5, x: 90, y: W0, ix: 90, iy: W0 + 34, my: -64 });
-  wiz.scale = 1; wiz.x = wiz.tx = roomPos.x == null ? 90 : roomPos.x; wiz.y = roomPos.y == null ? F1 - 30 : roomPos.y; rib.x = wiz.x - 30; rib.y = wiz.y;
+  rib.k = .68; wiz.scale = 1; wiz.x = wiz.tx = roomPos.x == null ? 90 : roomPos.x; wiz.y = roomPos.y == null ? F1 - 30 : roomPos.y; rib.x = wiz.x - 30; rib.y = wiz.y;
   const joy = { x: 0, y: 0 }, keys = { l: 0, r: 0, u: 0, d: 0 }; let near = null, shown = -1;
   const top = el('div', 'top'); top.append(makeHud()); ui.append(top);
   const ctrl = el('div', 'ctrl'); ctrl.style.height = ((LH - F1) / LH * 100) + '%'; ui.append(ctrl);
@@ -402,16 +427,16 @@ function sceneHub(first) {
   W = { draw(dt, t) {
     let jx = joy.x + keys.r - keys.l, jy = joy.y + keys.d - keys.u; const m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; }
     if (m > .08) { wiz.x = clamp(wiz.x + jx * 62 * dt, 20, LW - 20); wiz.y = clamp(wiz.y + jy * 50 * dt, W0 + 22, F1 - 6); if (Math.abs(jx) > .2) wiz.face = jx > 0 ? 1 : -1; }
-    wiz.tx = wiz.x; roomPos.x = wiz.x; roomPos.y = wiz.y;
-    drawShip(PALS.hub, t, { fy: W0 });
+    wiz.moving = m > .08; wiz.tx = wiz.x; roomPos.x = wiz.x; roomPos.y = wiz.y;
+    drawRoom(t, W0, F1);
     R_(0, F1, LW, LH - F1, '#0b0f1a'); R_(0, F1, LW, 3, '#f5c518'); R_(0, F1 + 3, LW, 2, '#14141c');
+    ST.forEach(s => { if (s.n !== 5) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(Math.round(s.x - 18), Math.round(s.y + 1), 36, 4); } });
     ST.forEach(s => { if (s.n === 5) stDoor(s.x, W0, t, allFour); else s.f(s.x, s.y, t); });
     near = null;
     ST.forEach(s => {
       const locked = s.n === 5 && !allFour, done = S.done[s.n], d = Math.hypot(wiz.x - s.ix, (wiz.y - s.iy) * 1.6);
       if (d < 22) near = s;
-      ctx.strokeStyle = done ? '#4be04b' : locked ? '#777' : '#ffd23f'; ctx.globalAlpha = .55 + .35 * Math.sin(t * 4); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(s.ix, s.iy, 15, 5, 0, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+      plate(s.ix, s.iy, done ? 'done' : locked ? 'lock' : 'go', d < 22, t);
       const my = s.y + s.my + (done ? 0 : Math.sin(t * 5) * 2);
       if (done) { R_(s.x - 1, my, 2, 7, '#4be04b'); R_(s.x - 4, my + 4, 3, 2, '#4be04b'); R_(s.x + 1, my - 3, 3, 2, '#4be04b'); R_(s.x + 3, my - 5, 3, 2, '#4be04b'); }
       else if (!locked) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(s.x - 5, my); ctx.lineTo(s.x + 5, my); ctx.lineTo(s.x, my + 6); ctx.fill(); }

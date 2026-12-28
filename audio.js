@@ -1,6 +1,6 @@
 /* All sounds are synthesized with WebAudio. No audio files. */
 const Snd = (() => {
-  let ac = null, master = null, muted = false; const ksCache = {};
+  let ac = null, master = null, muted = false; let pluckWave = null;
   function unlock() {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -80,18 +80,14 @@ const Snd = (() => {
     drip() { tone(1200, 0.12, 'sine', 0.12, -700); },
     pluck(freq) {
       if (!ac || muted) return;
-      let buf = ksCache[freq];
-      if (!buf) {
-        const sr = ac.sampleRate, len = Math.floor(sr * 1.6), N = Math.max(2, Math.round(sr / freq)), line = new Float32Array(N), out = ac.createBuffer(1, len, sr), d = out.getChannelData(0);
-        let prev = 0; for (let i = 0; i < N; i++) { const n = Math.random() * 2 - 1; prev = prev * 0.5 + n * 0.5; line[i] = prev; }
-        let idx = 0; for (let i = 0; i < len; i++) { const nx = (idx + 1) % N; d[i] = line[idx]; line[idx] = 0.4985 * (line[idx] + line[nx]) + 0.0015 * d[i]; idx = nx; }
-        let mx = 0; for (let i = 0; i < len; i++) mx = Math.max(mx, Math.abs(d[i])); for (let i = 0; i < len; i++) d[i] /= (mx || 1);
-        buf = ksCache[freq] = out;
-      }
-      const t = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), body = ac.createBiquadFilter();
-      s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 4200; body.type = 'peaking'; body.frequency.value = 200; body.gain.value = 5;
-      g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
-      s.connect(body); body.connect(f); f.connect(g); g.connect(master); s.start(t);
+      if (!pluckWave) { const n = 28, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = Math.abs(Math.sin(Math.PI * k * 0.16)) / Math.pow(k, 1.05); pluckWave = ac.createPeriodicWave(re, im); }
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), body = ac.createBiquadFilter();
+      o.setPeriodicWave(pluckWave); o.frequency.value = freq;                    /* exact pitch */
+      f.type = 'lowpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(Math.min(9000, freq * 12), t); f.frequency.exponentialRampToValueAtTime(freq * 2.2, t + 0.7);
+      body.type = 'peaking'; body.frequency.value = 220; body.gain.value = 4;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      o.connect(f); f.connect(body); body.connect(g); g.connect(master); o.start(t); o.stop(t + 1.9);
+      noise(0.03, 0.12, 3000, 0, 'highpass');                                   /* pick click */
     },
     chomp() { noise(0.07, 0.3, 700, 0); noise(0.07, 0.3, 500, 0.09); tone(160, 0.08, 'square', 0.12, -60); },
     dice() { for (let i = 0; i < 10; i++) tone(300 + (i % 3) * 120, 0.04, 'square', 0.08, 0, i * 0.08); },

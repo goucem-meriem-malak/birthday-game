@@ -27,8 +27,8 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "You never learned not to trust strangers?",
     "krkrkr, You and your weakass immune system again...",
+    "You never learned not to trust strangers?",
     "My poor VICTORian child."
   ],
 
@@ -48,7 +48,7 @@ const CONFIG = {
     "Losers are fat btw.",
     "Ribbit just lost respect for you.",
     "This is getting concerning, ngl",
-    "Disappointing the VICTORs AND the EDWARDs",
+    "Disappointing the VICTORs, the EDWARDs, the kings AND the slaves.",
     "You had ONE job",
     "A tragic performance, truly.",
     "Ribbit is considering legal action.",
@@ -120,11 +120,11 @@ const CONFIG = {
       /* One entry per round. notes = button names (see guitarButtons), words = ONE syllable per note,
          sung/highlighted every time a note is played right (karaoke style). PASTE YOUR LYRIC SYLLABLES in words. */
       rounds: [
-        { notes: ["G4","G4","G4","G4","A4","G4","E4"],          words: ["Are","you","gon","na","leave","me","now?"] },
-        { notes: ["F#4","F#4","F#4","F#4","G4","F#4","D4"],     words: ["Can't","you","be","be","lie","ving","now?"] },
-        { notes: ["B4","B4","B4","A4","G4","F#4","G4","E4"],    words: ["I","know","ev","ry","thing","about","you","uu"] },
-        { notes: ["B4","B4","B4","A4","G4","F#4","G4","F#4"],   words: ["and","you","know","ev","ry","thing","about","me"] },
-        { notes: ["B4","B4","B4","A4","G4","F#4","G4","E4"],    words: ["we","know","eve","ry","thing","about","uuu","us"] }
+        { notes: ["B4","B4","B4","B4","E5","D5","B4"],          words: ["Are","you","gon","na","leave","me","now?"] },
+        { notes: ["B4","B4","B4","B4","D5","B4","A4"],     words: ["Can't","you","be","be","lie","ving","now?"] },
+        { notes: ["E4","G4","B4","B4","B4","A4","G4","F#4"],    words: ["I","know","ev","ry","thing","about","you","uu"] },
+        { notes: ["E4","G4","C5","C5","C5","B4","A4","G4"],   words: ["and","you","know","ev","ry","thing","about","me"] },
+        { notes: ["E4","A4","A4","A4","A4","G4","F#4","E4"],    words: ["we","know","eve","ry","thing","about","uuu","us"] }
       ]
     },
     fat: {
@@ -132,7 +132,7 @@ const CONFIG = {
       win: "Being a fatty finally came in handy",
       info: "The fatter, the better",
       seconds: 10,
-      tapGoal: 60,              // reach this many taps in time = win, fewer = lose
+      tapGoal: 70,              // reach this many taps in time = win, fewer = lose
       notEnough: "Not enough. Weak little fingers.",
       startButton: "START",
       tapButton: "TAP TAP TAP!",
@@ -140,7 +140,7 @@ const CONFIG = {
     },
     cats: {
       title: "MIJAU",
-      win: "__me_e_ow__ or meowmeow",
+      win: "Meow or Meow Meow",
       info: "Match the mijau",
       lookAgain: "Look closely. 5 seconds.",
       /* fails 3 and 6 show an encouraging line instead of a tease */
@@ -183,12 +183,14 @@ const CONFIG = {
 
   /* The 6 guitar buttons (he has to figure out which sounds like what) */
   guitarButtons: [
-    { name: "D4",  freq: 293.66, color: "#e8453c" },
     { name: "E4",  freq: 329.63, color: "#f5c518" },
     { name: "F#4", freq: 369.99, color: "#3fcf4b" },
     { name: "G4",  freq: 392.00, color: "#29a8e8" },
     { name: "A4",  freq: 440.00, color: "#a46bff" },
-    { name: "B4",  freq: 493.88, color: "#ff8a2a" }
+    { name: "B4",  freq: 493.88, color: "#ff8a2a" },
+    { name: "C5",  freq: 523.25, color: "#e8453c" },
+    { name: "D5",  freq: 587.33, color: "#ff8fc7" },
+    { name: "E5",  freq: 659.25, color: "#4be0c8" }
   ],
 
   /* Sung before the wish: one word per note, one row per line (last word is the name) */
@@ -196,7 +198,7 @@ const CONFIG = {
     ["Hap","py","birth","day","to","you"],
     ["Hap","py","birth","day","to","you"],
     ["Happy","birth","day,"],
-    ["happy","birth","day"],
+    ["Happy","birth","day ^^"],
     ["Hap","py","birth","day","to","WIZ"]
   ],
 
@@ -205,7 +207,7 @@ const CONFIG = {
       "Okay, okay... you did it.",
       "The cake was fine. I just wanted to see you die."
     ],
-    message: "Happy birthday to the one and only mf wizard. I wish you to get taller, fatTER, and happier. Get older so you can feed more people their own hearts krkrkr. Smell you later my princess.",
+    message: "Happy birthday to the one and only mf wizard. Wishing you a year of getting taller, fatTER, and happier. Grow older so you can feed more people their own hearts krkrkr. Smell you later, my honey bunny.",
     signature: "Ribbit",
     playAgain: "Play again"
   }
