@@ -85,13 +85,14 @@ const CONFIG = {
     "Oh honey. No. Just... no.",
     "You fucking donut.",
     "Well, that was a bit shit, wasn't it?",
-    "I'm clutching my pearls rn"
+    "I'm clutching my pearls rn",
+    "Wrong again. Ribbit is embarrassed to know you."
   ],
 
   puzzles: {
     honey: {
       title: "WORD",
-      win: "That's my honey bunny. But don't get cocky, yet",
+      win: "The biggest beef steak?",
       text: "5 letters.",
       answer: "BUNNY",
       near: "HONEY",
@@ -104,7 +105,7 @@ const CONFIG = {
         "I knew you were slow.",
         "Dead AND wrong. Impressive.",
         "The audacity to be wrong so confidently.",
-        "Wrong again. Ribbit is embarrassed to know you."
+        "Should've made the word FATTY."
       ],
       /* fails 1-2 bully, 3 = hint, 4-5 bully, 6 = hint2, then random teases from the big list */
       hint: "Why is the button melty melty?",
@@ -112,7 +113,7 @@ const CONFIG = {
     },
     guitar: {
       title: "GUITAR",
-      win: "Okay, you're a musician suck it up",
+      win: "Hard? You're a musician suck it up",
       clue: "Your song, honey bunny.",
       roundLabel: "Round",
       hint1: "I wrote the notes on the buttons. You're welcome.",
@@ -205,7 +206,7 @@ const CONFIG = {
   finale: {
     lines: [
       "Okay, okay... you did it.",
-      "The cake was fine. I just wanted to see you die, hehe ^^"
+      "The cake was fine. I just wanted to see you die, hehee"
     ],
     message: "Happy birthday to the one and only MF wizard! Wishing you a year of getting taller, fatTER, and happier. Grow older, so you can feed even more people their own hearts Krkrkr. Anyway, happy birthday you absolute MF ♡. Smell you later, my honey bunny :3",
     signature: "Ribbit",
