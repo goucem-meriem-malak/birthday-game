@@ -27,8 +27,8 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "You never learned not to trust strangers?",
-    "krkrkr, You and your weakass immune system again...",
+    "krkrkr, You and your weakass immune system...",
+    "One slice wasn't enough for your fat ass, was it?",
     "My poor VICTORian child."
   ],
 
@@ -58,7 +58,7 @@ const CONFIG = {
     "You scare me.",
     "This is a safe space. Unfortunately.",
     "You deserve a Pizza, Send me your location.",
-    "Imagine losing on your own bdgame. Couldn't be me.",
+    "Imagine losing on your own bd game. Couldn't be me.",
     "One year older, zero braincells wiser.",
     "Take your time, meow. You have all of eternity.",
     "Cute attempt, princess.",
@@ -132,7 +132,7 @@ const CONFIG = {
       win: "Being a fatty finally came in handy",
       info: "The fatter, the better",
       seconds: 10,
-      tapGoal: 60,              // reach this many taps in time = win, fewer = lose
+      tapGoal: 75,              // reach this many taps in time = win, fewer = lose
       notEnough: "Not enough. Weak little fingers.",
       startButton: "START",
       tapButton: "TAP TAP TAP!",
@@ -140,7 +140,7 @@ const CONFIG = {
     },
     cats: {
       title: "MIJAU",
-      win: "__me_e_ow__ or meowmeow",
+      win: "Meow or THE Meow",
       info: "Match the mijau",
       lookAgain: "Look closely. 5 seconds.",
       /* fails 3 and 6 show an encouraging line instead of a tease */
@@ -152,12 +152,12 @@ const CONFIG = {
       teases: [
         "No wonder Mina ran away. Bro, lock in.",
         "Mijau? What kind of cat says mijau?",
-        "Mijau, mijau..",
-        "A cat that says mijau would match better than you.",
         "HOW DO YOU FORGET A FACE THAT CUTE?",
-        "Skill issue. Memory issue. Everything issue.",
+        "Mijau, mijau.. (=^ｪ^=)",
+        "A cat that says mijau would match better than you.",
         "The cats are laughing. Mijau.",
-        "Meow, meow, meow.."
+        "Meow, meow, meow..",
+        "Skill issue. Memory issue. Everything issue."
       ]
     },
     lock: {
@@ -198,16 +198,16 @@ const CONFIG = {
     ["Hap","py","birth","day","to","you"],
     ["Hap","py","birth","day","to","you"],
     ["Happy","birth","day,"],
-    ["happy","birth","day"],
+    ["Happy","birth","day ^^"],
     ["Hap","py","birth","day","to","WIZ"]
   ],
 
   finale: {
     lines: [
       "Okay, okay... you did it.",
-      "The cake was fine. I just wanted to see you die."
+      "The cake was fine. I just wanted to see you die, hehe ^^"
     ],
-    message: "Happy birthday to the one and only mf wizard. I wish you to get taller, fatTER, and happier. Get older so you can feed more people their own hearts krkrkr. Smell you later my princess.",
+    message: "Happy birthday to the one and only MF wizard! Wishing you a year of getting taller, fatTER, and happier. Grow older, so you can feed even more people their own hearts Krkrkr. Anyway, happy birthday you absolute MF ♡. Smell you later, my honey bunny :3",
     signature: "Ribbit",
     playAgain: "Play again"
   }
