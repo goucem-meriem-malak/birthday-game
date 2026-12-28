@@ -10,7 +10,7 @@ const C = CONFIG;
 
 const game = $('#game'), cv = $('#world'), ctx = cv.getContext('2d'), ui = $('#ui'), fade = $('#fade'), tz = $('#tease');
 const flashEl = el('div'); flashEl.id = 'flash'; game.appendChild(flashEl);
-const LW = 180; let LH = 320;
+const LW = 180, PX = 2; let LH = 320;
 const S = { hearts: [0, 0, 0, 0, 0], done: {}, f: {}, cleanup: null };
 let W = { draw() {} }, T = 0;
 const tweens = [];
@@ -20,7 +20,7 @@ const ease = p => p * p * (3 - 2 * p);
 function fit() {
   const r = game.getBoundingClientRect();
   LH = Math.max(280, Math.min(420, Math.round(LW * r.height / r.width)));
-  cv.width = LW; cv.height = LH; ctx.imageSmoothingEnabled = false;
+  cv.width = LW * PX; cv.height = LH * PX; ctx.imageSmoothingEnabled = false;
   document.documentElement.style.setProperty('--u', (r.width / 360) + 'px');
 }
 window.addEventListener('resize', fit);
@@ -158,7 +158,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; T = now / 1000;
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], p = Math.min(1, (now - tw.t0) / tw.ms); tw.fn(p); if (p >= 1) { tweens.splice(i, 1); tw.done && tw.done(); } }
-  ctx.clearRect(0, 0, LW, LH); try { W.draw(dt, T); } catch (e) { console.error(e); } fxStep(dt);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(PX, 0, 0, PX, 0, 0); ctx.imageSmoothingEnabled = false; try { W.draw(dt, T); } catch (e) { console.error(e); } fxStep(dt);
   requestAnimationFrame(loop);
 }
 
@@ -362,76 +362,34 @@ function plant(x, y, t, pot) {
   for (let i = 0; i < 9; i++) { const a = -1.25 + i * .31 + Math.sin(t * 1.4 + i) * .04, len = 120 + (i % 3) * 30; line(x, y - 118, x + Math.sin(a) * len, y - 118 - Math.cos(a) * len, i % 2 ? '#2f9e4a' : '#46c862', 2.2); }
 }
 function vine(x, y0, len, t) { for (let k = 0; k < len; k += 18) { const xx = x + Math.sin(k * .08 + t * .8) * 6; I(xx, y0 + k * 3.2, 5, 60, '#1f7a38'); I(xx + 4, y0 + k * 3.2 + 20, 18, 10, '#3fc15c'); I(xx - 14, y0 + k * 3.2 + 40, 16, 10, '#2f9e4a'); } }
-function pad(x, y, w, col, state, near, t) {
-  const c = state === 'done' ? '#4be04b' : state === 'lock' ? '#6b7088' : col, a = Math.min(1, .6 + .25 * Math.sin(t * 3) + (near ? .3 : 0)), hw = w / 2, hh = 40, sk = 14;
+function pad(x, y, w, col, state, near, t, h) {
+  const c = state === 'done' ? '#4be04b' : state === 'lock' ? '#6b7088' : col, a = Math.min(1, .6 + .25 * Math.sin(t * 3) + (near ? .3 : 0)), hw = w / 2, hh = h || 40, sk = 14;
   const P = [[x - hw + sk, y - hh], [x + hw + sk, y - hh], [x + hw - sk, y + hh], [x - hw - sk, y + hh]];
   ctx.globalAlpha = .22; poly(P, c); ctx.globalAlpha = a; poly(P, null, c, 2);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; P.forEach(([px, py], i) => { const sx = i % 3 === 0 ? 1 : -1, sy = i < 2 ? 1 : -1; ctx.beginPath(); ctx.moveTo((px + sx * 24) * SX, py * SY); ctx.lineTo(px * SX, py * SY); ctx.lineTo(px * SX, (py + sy * 16) * SY); ctx.stroke(); });
   if (state !== 'lock') { ctx.strokeStyle = c; ctx.lineWidth = 2; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo((x - 22) * SX, (y + 8 - k * 18) * SY); ctx.lineTo(x * SX, (y - 10 - k * 18) * SY); ctx.lineTo((x + 22) * SX, (y + 8 - k * 18) * SY); ctx.stroke(); } }
   ctx.globalAlpha = 1;
 }
-function drawRoomBG(t, open, st, near) {
-  I(0, 0, 977, 445, '#121838'); for (let x = 0; x < 977; x += 122) { I(x + 8, 60, 106, 375, '#161d47'); I(x + 8, 60, 106, 6, '#27388a'); I(x, 0, 4, 445, '#0b1028'); }
-  I(0, 0, 977, 62, '#0b0f2c'); I(40, 20, 900, 24, '#222d66'); I(40, 20, 900, 6, '#4a5fb8'); for (let x = 80; x < 960; x += 190) I(x, 8, 16, 48, '#33408a');
-  [[130, 150], [225, 150], [180, 225], [270, 225], [130, 225]].forEach(([hx, hy], i) => { const pts = []; for (let k = 0; k < 6; k++) pts.push([hx + Math.cos(k * 1.047 + .52) * 52, hy + Math.sin(k * 1.047 + .52) * 52]); ctx.globalAlpha = .6 + .3 * Math.sin(t * 2 + i); poly(pts, null, '#ffd23f', 1.6); ctx.globalAlpha = 1; });
-  I(205, 55, 40, 40, '#ffd23f'); ctx.globalAlpha = .08; poly([[215, 95], [235, 95], [330, 330], [120, 330]], '#fff3a8'); ctx.globalAlpha = 1;
-  I(40, 268, 272, 166, '#1a2fa0'); I(46, 274, 260, 154, '#0b1450'); I(58, 286, 236, 130, '#02030a');
-  stars.forEach(s => I(58 + ((s.x * 1.3 - t * s.s * 1.2) % 236 + 236) % 236, 286 + (s.y * 2.2) % 130, 3, 3, s.c)); I(172, 286, 8, 130, '#2a3fb0');
-  ctx.globalAlpha = .5 + .3 * Math.sin(t * 2); poly([[34, 262], [318, 262], [318, 440], [34, 440]], null, '#3a6bff', 2); ctx.globalAlpha = 1;
-  I(345, 270, 18, 66, Math.sin(t * 3) > -.8 ? '#ffd23f' : '#8a7a2a'); I(614, 276, 18, 66, '#ffd23f');
-  I(655, 232, 205, 14, '#6b3a66'); I(678, 160, 18, 70, '#ff9a2a'); I(700, 175, 70, 55, '#243a8a'); I(716, 140, 40, 40, '#2f9e4a'); I(780, 160, 22, 70, '#c0392b'); I(806, 170, 22, 60, '#3a6bff'); I(836, 186, 20, 44, '#c0392b');
-  I(822, 150, 118, 140, '#1a1f6a'); I(828, 156, 106, 128, '#0e1240'); ctx.globalAlpha = .6 + .3 * Math.sin(t * 2); poly([[820, 148], [942, 148], [942, 292], [820, 292]], null, '#7a4bff', 2); ctx.globalAlpha = 1;
-  I(860, 190, 10, 62, '#8a5bff'); I(840, 240, 34, 22, '#8a5bff'); I(870, 190, 38, 10, '#8a5bff');
-  I(660, 262, 150, 190, '#0c1136'); I(672, 276, 126, 4, '#2a3a8a'); I(672, 300, 126, 150, '#10173f'); I(690, 330, 90, 8, '#1f2a66'); I(690, 360, 90, 8, '#1f2a66');
-  vine(55, 10, 22, t); vine(100, 10, 16, t); vine(356, 10, 20, t); vine(655, 10, 18, t);
-  I(0, 440, 977, 795, '#16153d');
-  for (let y = 440, r = 0; y < 1235; y += 90, r++) { I(0, y, 977, 3, '#26266a'); for (let x = (r % 2) * 80 - 80; x < 977; x += 160) I(x, y, 3, 90, '#20205a'); }
-  I(0, 436, 977, 8, '#0b0f2c'); I(0, 300, 12, 900, '#1d3bd0'); I(965, 300, 12, 900, '#1d3bd0'); ctx.globalAlpha = .4; I(12, 300, 8, 900, '#4a6bff'); I(957, 300, 8, 900, '#4a6bff'); ctx.globalAlpha = 1;
-  // door
-  I(375, 120, 230, 320, '#080b22');
-  if (open) { I(395, 140, 190, 290, '#02030a'); stars.slice(0, 12).forEach(s => I(395 + (s.x * 5) % 190, 140 + (s.y * 3) % 150, 3, 3, s.c)); I(395, 330, 190, 100, '#3a3f4a'); for (let i = 0; i < 4; i++) I(486, 340 + i * 24, 8, 12, '#f5c518'); I(395, 140, 34, 290, '#5b6578'); }
-  else {
-    I(395, 140, 190, 285, '#4a5568'); I(410, 155, 160, 255, '#5b6578'); I(410, 155, 160, 28, '#f5c518'); for (let i = 0; i < 8; i++) I(410 + i * 22, 155, 11, 28, '#14141c');
-    I(435, 215, 110, 30, '#0b1030'); I(445, 226, 90, 9, '#4be0ff'); I(468, 236, 10, 52, '#cfd8e3'); I(502, 236, 10, 52, '#cfd8e3'); I(468, 236, 44, 10, '#cfd8e3'); I(452, 285, 76, 66, '#14141c'); I(456, 289, 68, 58, '#ffd23f'); I(484, 306, 12, 24, '#14141c');
-  }
-  [[355, 430, 275, 24, '#1b2250'], [338, 454, 309, 24, '#161d48'], [322, 478, 341, 24, '#121a40']].forEach(([x, y, w, h, c]) => I(x, y, w, h, c)); [390, 448, 466, 514].forEach(ox => { I(ox + 0, 436, 30, 6, '#ffd23f'); });
-  I(560, 436, 30, 6, '#ffd23f'); I(420, 436, 30, 6, '#ffd23f');
-  // rug (octagon) + spawn pad
-  poly([[330, 650], [650, 650], [790, 735], [790, 920], [650, 1005], [330, 1005], [190, 920], [190, 735]], '#1c1b57', '#3a3a9a', 3); poly([[345, 690], [635, 690], [740, 750], [740, 905], [635, 965], [345, 965], [240, 905], [240, 750]], '#181748', '#2e2e82', 2);
-  pad(515, 935, 280, '#4b6bff', 'go', false, t);
-  st.forEach(s => pad(s.px, s.py, s.pw, s.col, s.n === 5 && !open ? 'lock' : S.done[s.n] ? 'done' : 'go', near === s, t));
+const roomBg = new Image(); roomBg.src = ROOM_BG;
+function fgRegion(x0, y0, x1, y1) {       // redraw a piece of the room picture on top (so Wizard can stand behind it)
+  const sx = Math.round(ax(x0) * PX), sy = Math.round(ay(y0) * PX), sw = Math.round(ax(x1 - x0) * PX), sh = Math.round(ay(y1 - y0) * PX);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore();
 }
-function deskItem(t) {
-  I(30, 500, 305, 24, '#9a3b66'); I(30, 524, 305, 8, '#5c2540'); I(40, 532, 290, 112, '#0f1540'); I(40, 532, 290, 6, '#2a3a8a');
-  [[55, 548], [55, 596]].forEach(([x, y]) => { I(x, y, 125, 36, '#141c52'); I(x + 18, y + 14, 90, 7, '#4be0ff'); }); I(205, 548, 105, 84, '#141c52'); for (let i = 0; i < 3; i++) I(220, 566 + i * 18, 76, 5, '#4be0ff');
-  I(98, 440, 36, 36, '#ffd23f'); I(88, 448, 12, 20, '#ffd23f'); I(132, 448, 12, 20, '#ffd23f'); I(108, 476, 16, 14, '#a07a10'); I(96, 488, 40, 14, '#a07a10');
-  I(170, 440, 62, 56, '#0b1030'); I(177, 447, 48, 42, '#2a7bff'); I(182, 452, 14, 10, '#9fd0ff');
-  stHoney(ax(285), ay(500), t);
+function doorOpen(t) {
+  I(395, 140, 190, 290, '#02030a'); stars.slice(0, 12).forEach(s => I(395 + (s.x * 5) % 190, 140 + (s.y * 3) % 150, 3, 3, s.c)); I(395, 330, 190, 100, '#3a3f4a');
+  for (let i = 0; i < 4; i++) I(486, 340 + i * 24, 8, 12, '#f5c518'); I(395, 140, 34, 290, '#5b6578');
 }
-function guitarItem(t) { I(790, 540, 130, 12, '#2a2f5a'); I(805, 548, 10, 36, '#2a2f5a'); I(895, 548, 10, 36, '#2a2f5a'); stGuitar(ax(858), ay(542), t); }
-function tableItem(t) {
-  I(55, 990, 300, 30, '#8a5a30'); I(55, 990, 300, 6, '#b07a45'); I(60, 1020, 290, 20, '#5a331b'); I(75, 1040, 26, 105, '#3d2412'); I(315, 1040, 26, 105, '#3d2412');
-  [0, 1, 3].forEach((id, k) => ctx.drawImage(Spr.get('food' + id), Math.round(ax(78 + k * 78)), Math.round(ay(990) - 22), 21, 21));
-  for (let k = 0; k < 3; k++) { const sx = ax(300 + k * 22); R_(sx, ay(990) - 26, 1, 26, '#c9a66b'); ['#8b3a1e', '#5fbf5f', '#c0392b', '#e8a33d'].forEach((c, j) => { R_(sx - 2, ay(990) - 24 + j * 5, 5, 5, '#14141c'); R_(sx - 1, ay(990) - 23 + j * 5, 3, 3, c); }); }
-  for (let i = 0; i < 3; i++) { const p = (t * .5 + i * .33) % 1; ctx.globalAlpha = .5 * (1 - p); R_(ax(120 + i * 70), ay(960) - p * 14, 3, 3, '#ddd'); ctx.globalAlpha = 1; }
-}
-function catsItem(t) {
-  const cx = ax(752), cy = ay(1158); I(620, 1118, 290, 42, '#2a1a5a'); I(625, 1122, 280, 8, '#8a5bff');
-  [[1, 2, -10, 1], [0, -22, 0, -1], [2, 5, 1, -1], [3, 24, 0, 1]].forEach(([id, ox, oy, tl]) => {
-    const col = Spr.CAT_COL[id], hx = cx + ox, hy = cy + oy - 6 + Math.sin(t * 2 + id) * .5;
-    for (let k = 0; k < 6; k++) { const tx = hx + tl * (8 + k * 2), ty = hy + 4 - k * 2.4 + Math.sin(t * 3 + id + k * .5) * .8; R_(tx - 1, ty - 1, 4, 4, '#14141c'); R_(tx, ty, 2, 2, col); }
-    R_(hx - 10, hy - 3, 20, 11, '#14141c'); R_(hx - 9, hy - 2, 18, 9, col); R_(hx - 8, hy + 6, 5, 3, col); R_(hx + 3, hy + 6, 5, 3, col);
-    ctx.drawImage(Spr.get('cat' + id), Math.round(hx - 9), Math.round(hy - 17), 18, 17);
-  });
-  for (let i = 0; i < 2; i++) { const p = (t * .35 + i * .5) % 1; ctx.globalAlpha = 1 - p; ctx.drawImage(Spr.get('heartF'), Math.round(cx - 6 + i * 18 + Math.sin(t * 2 + i) * 3), Math.round(cy - 36 - p * 22)); ctx.globalAlpha = 1; }
+function guitarNotes(t) {
+  const cols = ['#ffd23f', '#4be0ff', '#ff8fc7', '#9dff6b'];
+  for (let i = 0; i < 4; i++) { const p = (t * .45 + i * .25) % 1, nx = ax(840) + Math.sin(t * 2 + i * 1.7) * 6 - p * 14, ny = ay(330) - p * 40; ctx.globalAlpha = 1 - p; const c = cols[i]; R_(nx, ny + 5, 4, 3, c); R_(nx + 3, ny, 1, 7, c); R_(nx + 3, ny, 4, 1, c); ctx.globalAlpha = 1; }
 }
 const BOX = [[30, 450, 335, 645], [35, 745, 150, 862], [850, 800, 940, 948], [640, 440, 945, 548], [355, 430, 630, 505], [55, 1000, 355, 1142], [630, 1050, 935, 1168]];
 const blocked = (x, y) => BOX.some(b => x > b[0] - 45 && x < b[2] + 45 && y > b[1] && y < b[3]);
 function sceneHub(first) {
   if (S.cleanup) { S.cleanup(); S.cleanup = null; }
   resetChars({ mode: 'alive', alpha: 1, scale: 1, blood: true }); A.evil = 0; A.glitch = 0; A.hat = false; A.happy = false; A.sing = false;
-  const F1 = Math.round(LH * .74), allFour = [1, 2, 3, 4].every(n => S.done[n]); SX = LW / 977; SY = F1 / 1235;
-  const ST = [{ n: 1, px: 230, py: 705, pw: 230, col: '#ffd23f', mx: 285, my: 400 }, { n: 2, px: 855, py: 575, pw: 210, col: '#b04bff', mx: 860, my: 260 }, { n: 3, px: 205, py: 1190, pw: 330, col: '#ffb02e', mx: 200, my: 905 }, { n: 4, px: 780, py: 1196, pw: 300, col: '#c04bff', mx: 780, my: 985 }, { n: 5, px: 490, py: 555, pw: 230, col: '#4b6bff', mx: 490, my: 70 }];
+  const F1 = 253, allFour = [1, 2, 3, 4].every(n => S.done[n]); SX = LW / 977; SY = F1 / 1225;
+  const ST = [{ n: 1, px: 235, py: 700, pw: 230, ph: 40, col: '#ffd23f', ix: 235, iy: 708, mx: 285, my: 395 }, { n: 2, px: 855, py: 560, pw: 180, ph: 26, col: '#b04bff', ix: 855, iy: 590, mx: 860, my: 270 }, { n: 3, px: 210, py: 1118, pw: 350, ph: 77, col: '#ffb02e', ix: 205, iy: 1185, mx: 200, my: 900 }, { n: 4, px: 775, py: 1155, pw: 335, ph: 45, col: '#c04bff', ix: 775, iy: 1188, mx: 780, my: 985 }, { n: 5, px: 490, py: 530, pw: 220, ph: 30, col: '#4b6bff', ix: 490, iy: 548, mx: 490, my: 80 }];
   wiz.scale = 1; rib.k = .68; wiz.x = wiz.tx = roomPos.x == null ? ax(515) : roomPos.x; wiz.y = roomPos.y == null ? ay(935) : roomPos.y; rib.x = wiz.x - 30; rib.y = wiz.y;
   const joy = { x: 0, y: 0 }, keys = { l: 0, r: 0, u: 0, d: 0 }; let near = null, shown = -1;
   const top = el('div', 'top'); top.append(makeHud()); ui.append(top);
@@ -459,10 +417,17 @@ function sceneHub(first) {
       if (Math.abs(jx) > .2) wiz.face = jx > 0 ? 1 : -1;
     }
     wiz.moving = m > .08; wiz.tx = wiz.x; roomPos.x = wiz.x; roomPos.y = wiz.y;
-    near = null; ST.forEach(s => { if (Math.hypot(wiz.x - ax(s.px), (wiz.y - ay(s.py)) * 1.6) < 26) near = s; });
-    drawRoomBG(t, allFour, ST, near);
-    const items = [{ y: 645, f: () => deskItem(t) }, { y: 862, f: () => plant(90, 862, t, '#25308a') }, { y: 948, f: () => plant(895, 948, t, '#2a3a9a') }, { y: 548, f: () => guitarItem(t) }, { y: 1142, f: () => tableItem(t) }, { y: 1168, f: () => catsItem(t) }, { y: wiz.y / SY, f: () => drawChars(dt, t) }].sort((a, b) => a.y - b.y);
-    items.forEach(it => it.f());
+    near = null; ST.forEach(s => { if (Math.hypot(wiz.x - ax(s.ix), (wiz.y - ay(s.iy)) * 1.6) < 24) near = s; });
+    R_(0, 0, LW, LH, '#0b0f1a');
+    if (roomBg.complete && roomBg.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, 0, 0); ctx.restore(); }
+    if (allFour) doorOpen(t);
+    pad(235, 700, 230, '#ffd23f', S.done[1] ? 'done' : 'go', near && near.n === 1, t, 40);
+    ST.forEach(s => { if (s.n > 1 && (S.done[s.n] || near === s)) pad(s.px, s.py, s.pw, s.col, S.done[s.n] ? 'done' : 'go', near === s, t, s.ph); });
+    ctx.save(); ctx.translate(ax(285), ay(492)); ctx.scale(.62, .62); stHoney(0, 0, t); ctx.restore(); guitarNotes(t);
+    const FG = [[862, 25, 610, 160, 870], [948, 835, 640, 950, 958], [1142, 45, 935, 365, 1165], [1168, 615, 1030, 945, 1176]];
+    drawChars(dt, t);
+    FG.forEach(([by, x0, y0, x1, y1]) => { if (by > wiz.y / SY) fgRegion(x0, y0, x1, y1); });
+    for (let i = 0; i < 2; i++) { const p = (t * .35 + i * .5) % 1; ctx.globalAlpha = 1 - p; ctx.drawImage(Spr.get('heartF'), Math.round(ax(760) + i * 18), Math.round(ay(1040) - p * 22)); ctx.globalAlpha = 1; }
     ST.forEach(s => { const locked = s.n === 5 && !allFour, my = ay(s.my) + (S.done[s.n] ? 0 : Math.sin(t * 5) * 2), mx = ax(s.mx);
       if (S.done[s.n]) { R_(mx - 1, my, 2, 7, '#4be04b'); R_(mx - 4, my + 4, 3, 2, '#4be04b'); R_(mx + 1, my - 3, 3, 2, '#4be04b'); R_(mx + 3, my - 5, 3, 2, '#4be04b'); }
       else if (!locked) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(mx - 5, my); ctx.lineTo(mx + 5, my); ctx.lineTo(mx, my + 6); ctx.fill(); } });
