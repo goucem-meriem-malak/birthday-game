@@ -150,3 +150,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kb{padding-bottom:calc(var(--badge) + env(safe-area-inset-bottom))}
 .dlg,.panel,.kbox{bottom:calc(2% + var(--badge))}
 .ctrl .playbtn{top:36%}
+
+/* purple + honey-orange tokens for the whole UI */
+:root{--gold:#FFE270;--panel:#1E0F42}
+.btn{background:#FF9E44;color:#0F0B29;border-color:#0F0B29}
+.btn.ghost{background:#3A1C6B;color:#FFE270}
+.dlg,.panel,.kbox{background:#1E0F42;border-color:#FFE270;box-shadow:0 0 0 4px #0F0B29,inset 0 0 0 3px #6D2F7A}
+.dlg .nm{background:#6D2F7A;border-color:#0F0B29;color:#FFE270}
+.info,.abox,.kara,.bar{background:rgba(15,11,41,.92);border-color:#6D2F7A}
+.apt{background:#1E0F42;border-color:#6D2F7A}
+.ptitle,.timer,.big-num,.overlay h2{color:#FFE270;text-shadow:2px 2px 0 #0F0B29}
+.overlay{background:rgba(15,11,41,.9)}
+.lbox{background:#FFE270;color:#0F0B29;border-color:#0F0B29}
+.kb{background:rgba(15,11,41,.92)}
+.kb button{background:#FFE270;color:#0F0B29;border-color:#0F0B29;box-shadow:inset -3px -3px 0 rgba(224,142,27,.6)}
+.kb button.wide{background:#FF9E44}
+.neck{background-color:#1E0F42;box-shadow:inset 0 0 0 3px #6D2F7A}
+.pick{border-color:#0F0B29}
+.kara .w{color:#6D2F7A}.kara .w.sung,.kbox .w.sung{color:#FFE270}.kbox .w{color:#6D2F7A}
+.tapbtn{background:#E08E1B;color:#0F0B29}
+.bar .fill{background:repeating-linear-gradient(90deg,#FFE270 0 8px,#E08E1B 8px 16px)}
+.card{background:#3A1C6B;border-color:#0F0B29;box-shadow:inset 0 0 0 3px #6D2F7A}
+.card.up{background:#FFE270;box-shadow:inset 0 0 0 3px #E08E1B}
+.card:not(.up)::after{color:#FF9E44}
+.lock .d{background:#0F0B29;color:#FFE270;box-shadow:inset 0 0 0 3px #6D2F7A}
+.arrow{background:#3A1C6B;box-shadow:inset 3px 3px 0 rgba(255,226,112,.3)}
+.msg{background:#FFE270;color:#0F0B29}.sig{color:#6D2F7A}
+.title h1{color:#FFE270;text-shadow:4px 4px 0 #6D2F7A,8px 8px 0 #0F0B29}.title p{color:#FFE9A8}

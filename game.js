@@ -230,7 +230,7 @@ function resetChars(o) {
 function sceneTitle() {
   ui.innerHTML = ''; resetChars({ mode: 'alive', scale: 3, x: LW / 2, tx: LW / 2, y: LH * .88 }); rib.on = false; A.evil = 0; A.glitch = 0; A.hat = false;
   W = { draw(dt, t) {
-    space(t); drawChars(dt, t); const tg = C.tags.wizard, top = wiz.y - Spr.get('wizB').height * 3;
+    drawCover(imgTitle); titleFx(t); drawChars(dt, t); const tg = C.tags.wizard, top = wiz.y - Spr.get('wizB').height * 3;
     txt(tg.name, LW / 2, top - 10, 9, '#fff'); txt(tg.sub, LW / 2, top - 2, 7, '#b0b0c0');
   } };
   const t = el('div', 'title'); t.append(el('h1', '', C.title), el('p', '', C.subtitle)); ui.append(t);
@@ -369,6 +369,16 @@ function pad(x, y, w, col, state, near, t, h) {
   if (state !== 'lock') { ctx.strokeStyle = c; ctx.lineWidth = 2; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo((x - 22) * SX, (y + 8 - k * 18) * SY); ctx.lineTo(x * SX, (y - 10 - k * 18) * SY); ctx.lineTo((x + 22) * SX, (y + 8 - k * 18) * SY); ctx.stroke(); } }
   ctx.globalAlpha = 1;
 }
+const mkImg = s => { const i = new Image(); i.src = s; return i; };
+const imgTitle = mkImg(END_BG), imgTask = mkImg(TASK_BG), imgEnd = mkImg(TITLE_BG);
+const cvr = () => { const s = LH * PX / 640, cw = LW * PX / s; return { s, cw, sx: (360 - cw) / 2 }; };
+function drawCover(img) { if (!(img.complete && img.width)) return; const m = cvr(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, m.sx, 0, m.cw, 640, 0, 0, cv.width, cv.height); ctx.restore(); }
+function titleFx(t) {
+  const m = cvr(), gl = (bx, by, r, rgb, a) => { const x = (bx - m.sx) * m.s / PX, y = by * m.s / PX, k = m.s / PX, gr = ctx.createRadialGradient(x, y, 0, x, y, r * k); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r * k, y - r * k, r * 2 * k, r * 2 * k); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  [[131, 65], [158, 95], [183, 129]].forEach(([x, y], i) => gl(x, y, 22, '255,200,110', Math.max(0, .12 + .22 * Math.sin(t * 3 + i * 2.1))));
+  gl(72, 100, 60, '230,200,255', .06 + .05 * Math.sin(t * 1.3)); ctx.restore();
+}
 const room2 = new Image(); room2.src = ROOM2_BG;
 const b2m = () => { const s = LH * PX / 640, cw = LW * PX / s; return { s, cw, sx: clamp(.46 * 480 - cw / 2, 0, 480 - cw) }; };
 const b2x = px => { const m = b2m(); return (px - m.sx) * m.s / PX; }, b2y = py => py * b2m().s / PX;
@@ -469,7 +479,7 @@ function shell(n, title, pal, o) {
   const top = el('div', 'top'); top.append(btn(C.backButton, 'small', () => go(sceneHub)), makeHud()); ui.append(top);
   const body = el('div', 'pbody'); ui.append(body);
   resetChars({ y: LH * (o.wy || .93), scale: 1, x: LW / 2 + 20, tx: LW / 2 + 20, blood: true }); rib.on = o.chars !== false;
-  W = { draw(dt, t) { drawShip(pal, t); if (o.chars !== false) drawChars(dt, t); } };
+  W = { draw(dt, t) { drawCover(imgTask); if (o.chars !== false) drawChars(dt, t); } };
   body.append(el('div', 'ptitle', 'TASK ' + n + ': ' + title));
   return body;
 }
@@ -641,7 +651,7 @@ const PUZZLES = [p1, p2, p3, p4, p5];
 function sceneFinale() {
   ui.innerHTML = ''; resetChars({ mode: 'alive', x: 50, tx: 50, y: LH * .46, scale: 2, blood: false }); A.evil = 0; A.glitch = 0; A.hat = false; rib.on = true; let alive = false;
   W = { draw(dt, t) {
-    drawShip(PALS.fin, t); drawAngel(LW * .74, LH * .46, 2, t); drawChars(dt, t);
+    drawCover(imgEnd); drawAngel(LW * .74, LH * .46, 2, t); drawChars(dt, t);
     if (alive && Math.random() < .03) { burst(rnd(30, LW - 30), rnd(20, LH * .4), 24); Snd.boom(); }
     if (alive && Math.random() < .2) confetti(2);
     if (alive && Math.random() < .03) rib.hopT = t;
