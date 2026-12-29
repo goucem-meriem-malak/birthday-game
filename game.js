@@ -370,7 +370,8 @@ function pad(x, y, w, col, state, near, t, h) {
   if (state !== 'lock') { ctx.strokeStyle = c; ctx.lineWidth = 2; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo((x - 22) * SX, (y + 8 - k * 18) * SY); ctx.lineTo(x * SX, (y - 10 - k * 18) * SY); ctx.lineTo((x + 22) * SX, (y + 8 - k * 18) * SY); ctx.stroke(); } }
   ctx.globalAlpha = 1;
 }
-const roomBg = new Image(); roomBg.src = ROOM_BG;
+const roomBg = new Image(); roomBg.src = ROOM_BG; const roomPads = new Image(); roomPads.src = ROOM_PADS;
+const PADR = { 1: [118, 660, 352, 738], 2: [755, 526, 948, 594], 3: [22, 1028, 398, 1210], 4: [598, 1098, 950, 1212], 5: [368, 493, 612, 574] };
 function fgRegion(x0, y0, x1, y1) {       // redraw a piece of the room picture on top (so Wizard can stand behind it)
   const sx = Math.round(ax(x0) * PX), sy = Math.round(ay(y0) * PX), sw = Math.round(ax(x1 - x0) * PX), sh = Math.round(ay(y1 - y0) * PX);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore();
@@ -417,12 +418,11 @@ function sceneHub(first) {
       if (Math.abs(jx) > .2) wiz.face = jx > 0 ? 1 : -1;
     }
     wiz.moving = m > .08; wiz.tx = wiz.x; roomPos.x = wiz.x; roomPos.y = wiz.y;
-    near = null; ST.forEach(s => { if (Math.hypot(wiz.x - ax(s.ix), (wiz.y - ay(s.iy)) * 1.6) < 24) near = s; });
+    near = null; { const fx = wiz.x / SX, fy = wiz.y / SY; ST.forEach(s => { const r = PADR[s.n]; if (fx > r[0] - 30 && fx < r[2] + 30 && fy > r[1] - 20 && fy < r[3] + 70) near = near || s; }); }
     R_(0, 0, LW, LH, '#0b0f1a');
     if (roomBg.complete && roomBg.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, 0, 0); ctx.restore(); }
     if (allFour) doorOpen(t);
-    pad(235, 700, 230, '#ffd23f', S.done[1] ? 'done' : 'go', near && near.n === 1, t, 40);
-    ST.forEach(s => { if (s.n > 1 && (S.done[s.n] || near === s)) pad(s.px, s.py, s.pw, s.col, S.done[s.n] ? 'done' : 'go', near === s, t, s.ph); });
+    if (near && roomPads.complete && roomPads.width) { const r = PADR[near.n], sx = Math.round(ax(r[0]) * PX), sy = Math.round(ay(r[1]) * PX), sw = Math.round(ax(r[2] - r[0]) * PX), sh = Math.round(ay(r[3] - r[1]) * PX); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomPads, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore(); }
     ctx.save(); ctx.translate(ax(285), ay(492)); ctx.scale(.62, .62); stHoney(0, 0, t); ctx.restore(); guitarNotes(t);
     const FG = [[862, 25, 610, 160, 870], [948, 835, 640, 950, 958], [1142, 45, 935, 365, 1165], [1168, 615, 1030, 945, 1176]];
     drawChars(dt, t);

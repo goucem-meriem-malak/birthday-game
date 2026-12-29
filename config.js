@@ -27,8 +27,8 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "krkrkr, You and your weakass immune system...",
-    "One slice wasn't enough for your fat ass, was it?",
+    "You never learned not to trust strangers?",
+    "krkrkr, You and your weakass immune system again...",
     "My poor VICTORian child."
   ],
 
@@ -58,7 +58,7 @@ const CONFIG = {
     "You scare me.",
     "This is a safe space. Unfortunately.",
     "You deserve a Pizza, Send me your location.",
-    "Imagine losing on your own bd game. Couldn't be me.",
+    "Imagine losing on your own bdgame. Couldn't be me.",
     "One year older, zero braincells wiser.",
     "Take your time, meow. You have all of eternity.",
     "Cute attempt, princess.",
@@ -85,8 +85,7 @@ const CONFIG = {
     "Oh honey. No. Just... no.",
     "You fucking donut.",
     "Well, that was a bit shit, wasn't it?",
-    "I'm clutching my pearls rn",
-    "Wrong again. Ribbit is embarrassed to know you."
+    "I'm clutching my pearls rn"
   ],
 
   puzzles: {
@@ -145,7 +144,7 @@ const CONFIG = {
       info: "Match the mijau",
       lookAgain: "Look closely. 5 seconds.",
       /* fails 3 and 6 show an encouraging line instead of a tease */
-      cheers: ["You got this. Probably.", "All yours, princess.", "Ribbit believes in you. Barely.", "THAT'S MY FAVORITE MF!",],
+      cheers: ["You got this. Probably.", "All yours, princess.", "Ribbit believes in you. Barely.",],
       pairs: 6,                  // 2 to 6
       previewMs: 3000,
       previewAfterFailsMs: 5000,
@@ -163,7 +162,7 @@ const CONFIG = {
     },
     lock: {
       title: "LOCK",
-      win: "Not bad for a dead guy.",
+      win: "That's my fav MF!",
       clue: "Three numbers. Use that fat brain.",
       answer: "111",
       /* fails 1 and 2: bullying. fail 3: hint. fail 5+: hint2 */
