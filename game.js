@@ -241,12 +241,13 @@ function sceneTitle() {
 /* ---------- scene 1: the cake ---------- */
 const K = { eaten: 0, lvl: [1, 1, 1, 1, 1], phase: '', an: null, stream: null, ac: null, tap: 0, smoke: [] };
 function stopMic() { try { K.stream && K.stream.getTracks().forEach(t => t.stop()); K.ac && K.ac.close(); } catch (e) {} K.stream = K.ac = K.an = null; }
+const CAKE = { x: 60, by: 150 };
 function drawCake(cx, by, t) {
-  const c = Spr.get('cake'), s = 1.5, w = c.width * s, h = c.height * s, x0 = cx - w / 2, D = SPRDATA.cake;
+  CAKE.x = cx; CAKE.by = by; const c = Spr.get('cake'), s = .5, w = c.width * s, h = c.height * s, x0 = cx - w / 2, D = SPRDATA.cake;
   ctx.save(); ctx.beginPath(); ctx.rect(x0 - 3, by - h - 24, 6 + w * (1 - K.eaten), h + 30); ctx.clip();
   ctx.drawImage(c, Math.round(x0), Math.round(by - h), Math.round(w), Math.round(h));
   D.cand.forEach((cxp, i) => { const l = K.lvl[i]; if (l > 0.03) { const f = l * (0.85 + 0.15 * Math.sin(t * 14 + i)) * 8, fx = Math.round(x0 + (cxp + Spr.PAD) * s) - 1, fy = Math.round(by - h + (Spr.PAD + D.top) * s);
-    R_(fx - 1, fy - f, 4, f, '#ff9a2a'); R_(fx, fy - f * .7, 2, f * .7, '#fff3a0'); } });
+    R_(fx - 1, fy - f, 3, f, '#ff9a2a'); R_(fx, fy - f * .7, 1, f * .7, '#fff3a0'); } });
   ctx.restore();
   K.smoke = K.smoke.filter(s => s.l > 0); K.smoke.forEach(s => { s.l -= .016; s.y -= .5; ctx.globalAlpha = Math.max(0, s.l); R_(s.x + Math.sin(s.y) * 2, s.y, 2, 2, '#aaa'); ctx.globalAlpha = 1; });
 }
@@ -260,8 +261,7 @@ function roomBG(t, glow) {
 }
 function sceneCake() {
   K.lvl = [1, 1, 1, 1, 1]; K.eaten = 0; K.phase = 'talk'; K.smoke = []; A.evil = 0; A.glitch = 0; A.hat = true;
-  resetChars({ mode: 'alive', x: 122, tx: 122, y: LH * .72, scale: 2, face: -1 }); rib.x = 160;
-  const tableY = Math.round(LH * .5);
+  resetChars({ mode: 'alive', x: b2x(285), tx: b2x(285), y: b2y(458), scale: 2, face: -1 });
   W = { draw(dt, t) {
     if (K.phase === 'blow' && K.an) {
       const b = new Uint8Array(K.an.fftSize); K.an.getByteTimeDomainData(b); let s = 0; for (let i = 0; i < b.length; i++) { const v = (b[i] - 128) / 128; s += v * v; }
@@ -272,12 +272,12 @@ function sceneCake() {
       K.lvl = K.lvl.map((l, i) => blowing ? Math.max(0, l - dt * (1.2 - i * .2)) : Math.min(1, l + dt * .15));
       if (K.lvl.every(l => l <= 0.02)) finishBlow();
     }
-    roomBG(t, K.lvl.reduce((a, b) => a + b, 0) / 5);
-    drawAngel(58, tableY + 8, 2, t);
-    ctx.fillStyle = '#7a4a2a'; ctx.fillRect(12, tableY, 92, 6); ctx.fillStyle = '#9a6238'; ctx.fillRect(12, tableY, 92, 1); ctx.fillStyle = '#5a331b'; ctx.fillRect(16, tableY + 6, 84, 34);
-    drawCake(58, tableY + 2, t); drawChars(dt, t);
+    if (room2.complete && room2.width) drawRoom2(); else R_(0, 0, LW, LH, '#160e1f');
+    const cx = b2x(165), tt = b2y(345);
+    drawAngel(cx, tt + 10, 2, t); fgRoom2(77, 334, 360, 470);            // table is drawn over Angel's legs
+    drawCake(cx, tt + 3, t); drawChars(dt, t);
   } };
-  sing(() => say([['Angel', C.cake.wish]], micIntro));
+  say([['Angel', C.cake.wish]], micIntro);
 }
 function sing(done) {
   const NT = [[392,392,440,392,523.25,493.88], [392,392,440,392,587.33,523.25], [392,784,659.25], [523.25,493.88,440], [698.46,698.46,659.25,523.25,587.33,523.25]];
@@ -307,17 +307,16 @@ function startBlow(mic) {
 }
 function finishBlow() {
   if (K.phase !== 'blow') return; K.phase = 'done'; stopMic(); Snd.blow(); const p = $('#blowp'); p && p.remove();
-  for (let i = 0; i < 12; i++) K.smoke.push({ x: 48 + rnd(0, 20), y: Math.round(LH * .5) - 50 - rnd(0, 8), l: 1 });
+  for (let i = 0; i < 12; i++) K.smoke.push({ x: CAKE.x - 10 + rnd(0, 20), y: CAKE.by - 38 - rnd(0, 8), l: 1 });
   setTimeout(() => say([['Angel', C.cake.bite]], () => { const p2 = el('div', 'panel center'); p2.append(btn(C.cake.eatButton, 'big', () => { p2.remove(); scenePoison(); })); ui.append(p2); }), 700);
 }
 
 /* ---------- scene 2: the poison ---------- */
 async function scenePoison() {
-  const ty = Math.round(LH * .5) - 26;
-  wiz.tx = 108; await wait(700);                                         // walks up to the table
+  wiz.tx = b2x(222); await wait(900);                                         // walks up to the table
   for (let i = 1; i <= 3; i++) {                                         // three big bites
     Snd.chomp(); K.eaten = i / 3;
-    for (let n = 0; n < 10; n++) fx.push({ x: 58 + 25 * (1 - K.eaten) + rnd(-4, 8), y: ty + 14, vx: rnd(-25, 25), vy: rnd(-30, -5), life: rnd(.5, 1), g: 90, c: pick(['#f6b6c8', '#fff', '#e0224a']), s: 2 });
+    for (let n = 0; n < 10; n++) fx.push({ x: CAKE.x + 22 * (1 - K.eaten) + rnd(-4, 8), y: CAKE.by - 14, vx: rnd(-25, 25), vy: rnd(-30, -5), life: rnd(.5, 1), g: 90, c: pick(['#f6b6c8', '#fff', '#e0224a']), s: 2 });
     await anim(220, p => { wiz.rot = -.2 * Math.sin(p * Math.PI); }); wiz.rot = 0; await wait(260);
   }
   wiz.hurt = true; rib.sit = true; rib.fx = wiz.x - 62; shake(700); Snd.fail(); await wait(900);   // eyes squint in pain, frog reacts
@@ -370,7 +369,13 @@ function pad(x, y, w, col, state, near, t, h) {
   if (state !== 'lock') { ctx.strokeStyle = c; ctx.lineWidth = 2; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo((x - 22) * SX, (y + 8 - k * 18) * SY); ctx.lineTo(x * SX, (y - 10 - k * 18) * SY); ctx.lineTo((x + 22) * SX, (y + 8 - k * 18) * SY); ctx.stroke(); } }
   ctx.globalAlpha = 1;
 }
-const roomBg = new Image(); roomBg.src = ROOM_BG;
+const room2 = new Image(); room2.src = ROOM2_BG;
+const b2m = () => { const s = LH * PX / 640, cw = LW * PX / s; return { s, cw, sx: clamp(.46 * 480 - cw / 2, 0, 480 - cw) }; };
+const b2x = px => { const m = b2m(); return (px - m.sx) * m.s / PX; }, b2y = py => py * b2m().s / PX;
+function drawRoom2() { const m = b2m(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room2, m.sx, 0, m.cw, 640, 0, 0, cv.width, cv.height); ctx.restore(); }
+function fgRoom2(x0, y0, x1, y1) { const m = b2m(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room2, x0, y0, x1 - x0, y1 - y0, (x0 - m.sx) * m.s, y0 * m.s, (x1 - x0) * m.s, (y1 - y0) * m.s); ctx.restore(); }
+const roomBg = new Image(); roomBg.src = ROOM_BG; const roomPads = new Image(); roomPads.src = ROOM_PADS;
+const PADR = { 1: [118, 660, 352, 738], 2: [755, 526, 948, 594], 3: [22, 1028, 398, 1210], 4: [598, 1098, 950, 1212], 5: [368, 493, 612, 574] };
 function fgRegion(x0, y0, x1, y1) {       // redraw a piece of the room picture on top (so Wizard can stand behind it)
   const sx = Math.round(ax(x0) * PX), sy = Math.round(ay(y0) * PX), sw = Math.round(ax(x1 - x0) * PX), sh = Math.round(ay(y1 - y0) * PX);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore();
@@ -383,8 +388,8 @@ function guitarNotes(t) {
   const cols = ['#ffd23f', '#4be0ff', '#ff8fc7', '#9dff6b'];
   for (let i = 0; i < 4; i++) { const p = (t * .45 + i * .25) % 1, nx = ax(840) + Math.sin(t * 2 + i * 1.7) * 6 - p * 14, ny = ay(330) - p * 40; ctx.globalAlpha = 1 - p; const c = cols[i]; R_(nx, ny + 5, 4, 3, c); R_(nx + 3, ny, 1, 7, c); R_(nx + 3, ny, 4, 1, c); ctx.globalAlpha = 1; }
 }
-const BOX = [[30, 450, 335, 645], [35, 745, 150, 862], [850, 800, 940, 948], [640, 440, 945, 548], [355, 430, 630, 505], [55, 1000, 355, 1142], [630, 1050, 935, 1168]];
-const blocked = (x, y) => BOX.some(b => x > b[0] - 45 && x < b[2] + 45 && y > b[1] && y < b[3]);
+const BOX = [[30, 450, 335, 645], [50, 810, 145, 865], [860, 865, 940, 950], [640, 440, 945, 548], [355, 430, 630, 505], [70, 1085, 345, 1142], [645, 1118, 925, 1168]];
+const blocked = (x, y) => BOX.some(b => x > b[0] - 15 && x < b[2] + 15 && y > b[1] && y < b[3]);
 function sceneHub(first) {
   if (S.cleanup) { S.cleanup(); S.cleanup = null; }
   resetChars({ mode: 'alive', alpha: 1, scale: 1, blood: true }); A.evil = 0; A.glitch = 0; A.hat = false; A.happy = false; A.sing = false;
@@ -417,12 +422,11 @@ function sceneHub(first) {
       if (Math.abs(jx) > .2) wiz.face = jx > 0 ? 1 : -1;
     }
     wiz.moving = m > .08; wiz.tx = wiz.x; roomPos.x = wiz.x; roomPos.y = wiz.y;
-    near = null; ST.forEach(s => { if (Math.hypot(wiz.x - ax(s.ix), (wiz.y - ay(s.iy)) * 1.6) < 24) near = s; });
+    near = null; { const fx = wiz.x / SX, fy = wiz.y / SY; ST.forEach(s => { const r = PADR[s.n]; if (fx > r[0] - 40 && fx < r[2] + 40 && fy > r[1] - 80 && fy < r[3] + 80) near = near || s; }); }
     R_(0, 0, LW, LH, '#0b0f1a');
     if (roomBg.complete && roomBg.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, 0, 0); ctx.restore(); }
     if (allFour) doorOpen(t);
-    pad(235, 700, 230, '#ffd23f', S.done[1] ? 'done' : 'go', near && near.n === 1, t, 40);
-    ST.forEach(s => { if (s.n > 1 && (S.done[s.n] || near === s)) pad(s.px, s.py, s.pw, s.col, S.done[s.n] ? 'done' : 'go', near === s, t, s.ph); });
+    if (near && roomPads.complete && roomPads.width) { const r = PADR[near.n], sx = Math.round(ax(r[0]) * PX), sy = Math.round(ay(r[1]) * PX), sw = Math.round(ax(r[2] - r[0]) * PX), sh = Math.round(ay(r[3] - r[1]) * PX); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomPads, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore(); }
     ctx.save(); ctx.translate(ax(285), ay(492)); ctx.scale(.62, .62); stHoney(0, 0, t); ctx.restore(); guitarNotes(t);
     const FG = [[862, 25, 610, 160, 870], [948, 835, 640, 950, 958], [1142, 45, 935, 365, 1165], [1168, 615, 1030, 945, 1176]];
     drawChars(dt, t);
@@ -461,7 +465,7 @@ function solve(n) {
 
 /* ---------- puzzle 1: honey word ---------- */
 function p1() {
-  const P = C.puzzles.honey; const body = shell(1, P.title, PALS.p1, { chars: false });
+  const P = C.puzzles.honey; const body = shell(1, P.title, PALS.p1);
   const box = angelBox(P.text); body.append(box.root);
   const val = []; const boxes = el('div', 'boxes'); const bx = [];
   for (let i = 0; i < 5; i++) { const b = el('div', 'lbox'); bx.push(b); boxes.append(b); } body.append(boxes);
@@ -483,6 +487,7 @@ function p1() {
     const row = el('div', 'row'); r.split('').forEach(ch => { const b = el('button', '', ch); b.type = 'button'; b.addEventListener('click', () => press(ch)); row.append(b); });
     if (ri === 2) { const bs = el('button', 'wide', 'DEL'); bs.type = 'button'; bs.addEventListener('click', () => press('<')); row.append(bs); } kb.append(row);
   }); ui.append(kb);
+  { const gr = game.getBoundingClientRect(), kt = kb.getBoundingClientRect().top; wiz.x = wiz.tx = LW * .8; wiz.y = clamp((kt - gr.top) / gr.height * LH - 3, LH * .55, LH - 8); wiz.face = -1; rib.x = wiz.x - 30; rib.y = wiz.y; }
   function press(ch) { Snd.click(); if (ch === '<') val.pop(); else if (val.length < 5) val.push(ch); draw(); }
   function submit() {
     if (val.length < 5) { box.set('5 letters, princess. Count them.'); failFx(); return; }
