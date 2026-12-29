@@ -274,7 +274,7 @@ function sceneCake() {
     }
     if (room2.complete && room2.width) drawRoom2(); else R_(0, 0, LW, LH, '#160e1f');
     const cx = b2x(165), tt = b2y(345);
-    drawAngel(cx, tt + 10, 2, t); fgRoom2(77, 334, 360, 470);            // table is drawn over Angel's legs
+    animRoom2(t); drawAngel(cx, tt + 10, 2, t); fgRoom2(77, 334, 360, 470);            // table is drawn over Angel's legs
     drawCake(cx, tt + 3, t); drawChars(dt, t);
   } };
   say([['Angel', C.cake.wish]], micIntro);
@@ -373,12 +373,30 @@ const room2 = new Image(); room2.src = ROOM2_BG;
 const b2m = () => { const s = LH * PX / 640, cw = LW * PX / s; return { s, cw, sx: clamp(.46 * 480 - cw / 2, 0, 480 - cw) }; };
 const b2x = px => { const m = b2m(); return (px - m.sx) * m.s / PX; }, b2y = py => py * b2m().s / PX;
 function drawRoom2() { const m = b2m(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room2, m.sx, 0, m.cw, 640, 0, 0, cv.width, cv.height); ctx.restore(); }
+function animRoom2(t) {
+  const k = b2m().s / PX, P = (X, Y) => [b2x(X * .442), b2y(Y * .442)];
+  const glow = (X, Y, r, rgb, a) => { const [x, y] = P(X, Y), gr = ctx.createRadialGradient(x, y, 0, x, y, r * k); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r * k, y - r * k, r * 2 * k, r * 2 * k); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  [[358, 118], [420, 190], [477, 262]].forEach(([X, Y], i) => glow(X, Y, 34, '255,200,120', Math.max(0, .12 + .2 * Math.sin(t * 3.1 + i * 2.2))));      // hanging stars flicker
+  glow(170, 190, 90, '255,170,160', .08 + .07 * Math.sin(t * 1.4));                                                                                  // moon glow breathes
+  glow(718, 440, 85, '170,120,255', .06 + .06 * Math.sin(t * 2 + 1));                                                                                // planet glow
+  glow(890, 355, 80, '255,150,60', .10 + .07 * (Math.sin(t * 9) + Math.sin(t * 13.7)) / 2);                                                          // lantern flicker
+  ctx.restore();
+  [[75, 135], [245, 120], [205, 160], [95, 225], [252, 250], [60, 255], [150, 130], [180, 250]].forEach(([X, Y], i) => {                              // window stars twinkle
+    const a = Math.sin(t * 2.3 + i * 1.9); if (a > .2) { const [x, y] = P(X, Y); ctx.globalAlpha = a; R_(x, y - 1, 1, 3, '#fff4c8'); R_(x - 1, y, 3, 1, '#fff4c8'); ctx.globalAlpha = 1; } });
+  const th = t * 1.3, tilt = -.45, rx = 66, ry = 21, cx = 718, cy = 440;                                                                               // spark orbiting the ring
+  for (let n = 0; n < 6; n++) {
+    const a = th - n * .11, lx = Math.cos(a) * rx, ly = Math.sin(a) * ry, X = cx + lx * Math.cos(tilt) - ly * Math.sin(tilt), Y = cy + lx * Math.sin(tilt) + ly * Math.cos(tilt), back = Math.sin(a) < 0;
+    if (back && Math.hypot(X - cx, Y - cy) < 36) continue;                                                                                             // hidden behind the planet
+    const [x, y] = P(X, Y); ctx.globalAlpha = (back ? .45 : 1) * (1 - n / 6); R_(x, y, n ? 1 : 2, n ? 1 : 2, '#ffe9a8'); ctx.globalAlpha = 1;
+  }
+}
 function fgRoom2(x0, y0, x1, y1) { const m = b2m(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room2, x0, y0, x1 - x0, y1 - y0, (x0 - m.sx) * m.s, y0 * m.s, (x1 - x0) * m.s, (y1 - y0) * m.s); ctx.restore(); }
-const roomBg = new Image(); roomBg.src = ROOM_BG; const roomPads = new Image(); roomPads.src = ROOM_PADS;
+const roomBg = new Image(); roomBg.src = ROOM_BG; const roomPads = new Image(); roomPads.src = ROOM_PADS; const roomFg = new Image(); roomFg.src = ROOM_FG;
 const PADR = { 1: [118, 660, 352, 738], 2: [755, 526, 948, 594], 3: [22, 1028, 398, 1210], 4: [598, 1098, 950, 1212], 5: [368, 493, 612, 574] };
 function fgRegion(x0, y0, x1, y1) {       // redraw a piece of the room picture on top (so Wizard can stand behind it)
   const sx = Math.round(ax(x0) * PX), sy = Math.round(ay(y0) * PX), sw = Math.round(ax(x1 - x0) * PX), sh = Math.round(ay(y1 - y0) * PX);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomBg, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore();
+  if (roomFg.complete && roomFg.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(roomFg, sx, sy, sw, sh, sx, sy, sw, sh); ctx.restore(); }
 }
 function doorOpen(t) {
   I(395, 140, 190, 290, '#02030a'); stars.slice(0, 12).forEach(s => I(395 + (s.x * 5) % 190, 140 + (s.y * 3) % 150, 3, 3, s.c)); I(395, 330, 190, 100, '#3a3f4a');
