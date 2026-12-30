@@ -191,7 +191,7 @@ function say(lines, done, hook) {
     if (typing) { clearInterval(timer); tx.textContent = norm(lines[i])[1]; typing = false; nx.style.visibility = 'visible'; return; }
     i++; if (i >= lines.length) { clearInterval(timer); box.remove(); done && done(); } else start();
   });
-  start();
+  start(); return box;
 }
 function angelBox(text) {
   const root = el('div', 'abox'), pt = el('div', 'apt'), tx = el('div', 'atx', text); pt.append(headCanvas()); root.append(pt, tx);
@@ -667,7 +667,7 @@ function sceneFinale() {
     if (alive && Math.random() < .03) rib.hopT = t;
   } };
   flash(1400); Snd.jingle(); setTimeout(() => { alive = true; confetti(60); burst(LW / 2, LH / 3, 50); }, 300);
-  setTimeout(() => say(C.finale.lines.map(l => ['Angel', l]), showMessage), 1400);
+  setTimeout(() => { const bx = say(C.finale.lines.map(l => ['Angel', l]), showMessage); bx.classList.add('top'); }, 1400);
 }
 function showMessage() {
   A.happy = true;

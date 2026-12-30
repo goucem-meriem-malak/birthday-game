@@ -16,7 +16,19 @@ const Spr = (() => {
     (patches || []).forEach(([a, b, col]) => { if (px[b] && px[b][a]) px[b][a] = col; });
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (px[j][i]) { x.fillStyle = px[j][i]; x.fillRect(i + PAD, j + PAD, 1, 1); }
     if (rim) rimLight(c, rim);
-    return c;
+    return tone(c);
+  }
+  /* soften shades toward the purple palette (hue kept, mostly dark/light tones shift) */
+  const RAMP = [[0, [15, 11, 41]], [.15, [30, 15, 66]], [.35, [58, 28, 107]], [.55, [109, 47, 122]], [.85, [217, 200, 240]], [1, [244, 238, 255]]];
+  function tone(c) {
+    const x = c.getContext('2d'), w = c.width, h = c.height, d = x.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue; const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = (.3 * r + .59 * g + .11 * b) / 255, S = mx ? (mx - mn) / mx : 0;
+      let j = 0; while (j < RAMP.length - 2 && L > RAMP[j + 1][0]) j++;
+      const a = RAMP[j], bb = RAMP[j + 1], f = Math.max(0, Math.min(1, (L - a[0]) / (bb[0] - a[0]))), k = .34 * (1 - S * .75);
+      for (let q = 0; q < 3; q++) p[i + q] = Math.round(p[i + q] * (1 - k) + (a[1][q] * (1 - f) + bb[1][q] * f) * k);
+    }
+    x.putImageData(d, 0, 0); return c;
   }
   function rimLight(c, col) {
     const x = c.getContext('2d'), w = c.width, h = c.height, d = x.getImageData(0, 0, w, h), o = x.createImageData(w, h);

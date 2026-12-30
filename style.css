@@ -180,3 +180,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .overlay.end{justify-content:flex-start;padding-top:5%;padding-bottom:0;background:linear-gradient(to bottom,rgba(15,11,41,.55),rgba(15,11,41,0) 70%)}
 .dlg{min-height:0}.dlg .tx{min-height:2.7em}
+
+.dlg.top{bottom:auto;top:calc(76 * var(--u))}
