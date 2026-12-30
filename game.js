@@ -230,7 +230,7 @@ function resetChars(o) {
 function sceneTitle() {
   ui.innerHTML = ''; resetChars({ mode: 'alive', scale: 3, x: LW / 2, tx: LW / 2, y: LH * .88 }); rib.on = false; A.evil = 0; A.glitch = 0; A.hat = false;
   W = { draw(dt, t) {
-    drawCover(imgTitle); titleFx(t); drawChars(dt, t); const tg = C.tags.wizard, top = wiz.y - Spr.get('wizB').height * 3;
+    drawCover(imgEnd); drawChars(dt, t); const tg = C.tags.wizard, top = wiz.y - Spr.get('wizB').height * 3;
     txt(tg.name, LW / 2, top - 10, 9, '#fff'); txt(tg.sub, LW / 2, top - 2, 7, '#b0b0c0');
   } };
   const t = el('div', 'title'); t.append(el('h1', '', C.title), el('p', '', C.subtitle)); ui.append(t);
@@ -370,7 +370,7 @@ function pad(x, y, w, col, state, near, t, h) {
   ctx.globalAlpha = 1;
 }
 const mkImg = s => { const i = new Image(); i.src = s; return i; };
-const imgTitle = mkImg(END_BG), imgTask = mkImg(TASK_BG), imgEnd = mkImg(TITLE_BG);
+const imgTitle = mkImg(TITLE_BG), imgTask = mkImg(TASK_BG), imgEnd = mkImg(END_BG);
 const cvr = () => { const s = LH * PX / 640, cw = LW * PX / s; return { s, cw, sx: (360 - cw) / 2 }; };
 function drawCover(img) { if (!(img.complete && img.width)) return; const m = cvr(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, m.sx, 0, m.cw, 640, 0, 0, cv.width, cv.height); ctx.restore(); }
 function titleFx(t) {
@@ -651,7 +651,7 @@ const PUZZLES = [p1, p2, p3, p4, p5];
 function sceneFinale() {
   ui.innerHTML = ''; resetChars({ mode: 'alive', x: 50, tx: 50, y: LH * .46, scale: 2, blood: false }); A.evil = 0; A.glitch = 0; A.hat = false; rib.on = true; let alive = false;
   W = { draw(dt, t) {
-    drawCover(imgEnd); drawAngel(LW * .74, LH * .46, 2, t); drawChars(dt, t);
+    drawCover(imgTitle); titleFx(t); drawAngel(LW * .74, LH * .46, 2, t); drawChars(dt, t);
     if (alive && Math.random() < .03) { burst(rnd(30, LW - 30), rnd(20, LH * .4), 24); Snd.boom(); }
     if (alive && Math.random() < .2) confetti(2);
     if (alive && Math.random() < .03) rib.hopT = t;
