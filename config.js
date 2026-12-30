@@ -27,8 +27,8 @@ const CONFIG = {
 
   /* One line per tap */
   poison: [
-    "You never learned not to trust strangers?",
-    "krkrkr, You and your weakass immune system again...",
+    "krkrkrkr, one bite wasn't enough for your fatass, was it?",
+    "Weakass immune system... What a pathetic way to go, innit?",
     "My poor VICTORian child."
   ],
 
@@ -140,7 +140,7 @@ const CONFIG = {
     },
     cats: {
       title: "MIJAU",
-      win: "Meow or THE Meow",
+      win: "Meow or Meow",
       info: "Match the mijau",
       lookAgain: "Look closely. 5 seconds.",
       /* fails 3 and 6 show an encouraging line instead of a tease */
