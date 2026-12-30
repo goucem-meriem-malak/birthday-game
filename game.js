@@ -228,9 +228,9 @@ function resetChars(o) {
 
 /* ---------- scene: title ---------- */
 function sceneTitle() {
-  ui.innerHTML = ''; resetChars({ mode: 'alive', scale: 3, x: LW / 2, tx: LW / 2, y: LH * .88 }); rib.on = false; A.evil = 0; A.glitch = 0; A.hat = false;
+  ui.innerHTML = ''; resetChars({ mode: 'alive', scale: 2, x: LW / 2, tx: LW / 2, y: LH * .8, face: -1 }); rib.on = false; A.evil = 0; A.glitch = 0; A.hat = false;
   W = { draw(dt, t) {
-    drawCover(imgEnd); drawChars(dt, t); const tg = C.tags.wizard, top = wiz.y - Spr.get('wizB').height * 3;
+    drawCover(imgEnd); endFx(t); drawChars(dt, t); const tg = C.tags.wizard, top = wiz.y - Spr.get('wizB').height * 2;
     txt(tg.name, LW / 2, top - 10, 9, '#fff'); txt(tg.sub, LW / 2, top - 2, 7, '#b0b0c0');
   } };
   const t = el('div', 'title'); t.append(el('h1', '', C.title), el('p', '', C.subtitle)); ui.append(t);
@@ -320,7 +320,7 @@ async function scenePoison() {
     await anim(220, p => { wiz.rot = -.2 * Math.sin(p * Math.PI); }); wiz.rot = 0; await wait(260);
   }
   wiz.hurt = true; rib.sit = true; rib.fx = wiz.x - 62; shake(700); Snd.fail(); await wait(900);   // eyes squint in pain, frog reacts
-  await anim(800, p => { wiz.rot = -p * p * Math.PI / 2; });
+  const y0 = wiz.y, y1 = b2y(505); await anim(800, p => { wiz.rot = -p * p * Math.PI / 2; wiz.y = y0 + (y1 - y0) * p * p; });
   Snd.thud(); shake(600); wiz.blood = true; await wait(700); Snd.croak(true); ribSay('ribbit...'); await wait(900); Snd.croak(true);
   await wait(700); A.evil = 1; Snd.glitch(); await anim(1500, p => { A.glitch = 1 - p * .6; }); A.glitch = 0; Snd.laugh();
   say(C.poison.map(l => ['Angel', l]), () => go(() => sceneHub(true), 900), i => { if (i === 0) Snd.laugh(); });
@@ -373,6 +373,16 @@ const mkImg = s => { const i = new Image(); i.src = s; return i; };
 const imgTitle = mkImg(TITLE_BG), imgTask = mkImg(TASK_BG), imgEnd = mkImg(END_BG);
 const cvr = () => { const s = LH * PX / 640, cw = LW * PX / s; return { s, cw, sx: (360 - cw) / 2 }; };
 function drawCover(img) { if (!(img.complete && img.width)) return; const m = cvr(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, m.sx, 0, m.cw, 640, 0, 0, cv.width, cv.height); ctx.restore(); }
+function endFx(t) {
+  const m = cvr(), k = m.s / PX, X = bx => (bx - m.sx) * m.s / PX, Y = by => by * m.s / PX;
+  const gl = (bx, by, r, rgb, a) => { const x = X(bx), y = Y(by), gr = ctx.createRadialGradient(x, y, 0, x, y, r * k); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r * k, y - r * k, r * 2 * k, r * 2 * k); };
+  if (imgEnd.complete && imgEnd.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .5;      // clouds drift slowly
+    [[150, 440, 1], [280, 440, -1], [310, 405, .7]].forEach(([y0, y1, d], i) => { const dx = Math.sin(t * .35 + i) * 4 * d, sy = y0, sh = y1 - y0; ctx.drawImage(imgEnd, m.sx, sy, m.cw, sh, dx * m.s, sy * m.s, cv.width, sh * m.s); });
+    ctx.restore(); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  [[46, 75, '255,226,112'], [125, 256, '255,226,112'], [281, 98, '255,226,112'], [315, 20, '255,226,112'], [301, 334, '255,226,112'], [230, 298, '255,158,68'], [237, 124, '255,200,150'], [268, 163, '255,200,150'], [323, 260, '255,200,150'], [87, 301, '255,200,150'], [16, 160, '255,200,150'], [215, 453, '255,200,150'], [72, 458, '255,200,150']].forEach(([bx, by, rgb], i) => gl(bx, by, 16, rgb, Math.max(0, .1 + .35 * Math.sin(t * 2.6 + i * 1.9))));
+  ctx.restore();
+}
 function titleFx(t) {
   const m = cvr(), gl = (bx, by, r, rgb, a) => { const x = (bx - m.sx) * m.s / PX, y = by * m.s / PX, k = m.s / PX, gr = ctx.createRadialGradient(x, y, 0, x, y, r * k); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r * k, y - r * k, r * 2 * k, r * 2 * k); };
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -649,9 +659,9 @@ const PUZZLES = [p1, p2, p3, p4, p5];
 
 /* ---------- finale ---------- */
 function sceneFinale() {
-  ui.innerHTML = ''; resetChars({ mode: 'alive', x: 50, tx: 50, y: LH * .46, scale: 2, blood: false }); A.evil = 0; A.glitch = 0; A.hat = false; rib.on = true; let alive = false;
+  ui.innerHTML = ''; resetChars({ mode: 'alive', x: 50, tx: 50, y: LH * .9, scale: 2, blood: false }); A.evil = 0; A.glitch = 0; A.hat = false; rib.on = true; let alive = false;
   W = { draw(dt, t) {
-    drawCover(imgTitle); titleFx(t); drawAngel(LW * .74, LH * .46, 2, t); drawChars(dt, t);
+    drawCover(imgTitle); titleFx(t); drawAngel(LW * .74, LH * .9, 2, t); drawChars(dt, t);
     if (alive && Math.random() < .03) { burst(rnd(30, LW - 30), rnd(20, LH * .4), 24); Snd.boom(); }
     if (alive && Math.random() < .2) confetti(2);
     if (alive && Math.random() < .03) rib.hopT = t;

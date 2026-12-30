@@ -177,3 +177,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .arrow{background:#3A1C6B;box-shadow:inset 3px 3px 0 rgba(255,226,112,.3)}
 .msg{background:#FFE270;color:#0F0B29}.sig{color:#6D2F7A}
 .title h1{color:#FFE270;text-shadow:4px 4px 0 #6D2F7A,8px 8px 0 #0F0B29}.title p{color:#FFE9A8}
+
+.overlay.end{justify-content:flex-start;padding-top:5%;padding-bottom:0;background:linear-gradient(to bottom,rgba(15,11,41,.55),rgba(15,11,41,0) 70%)}
+.dlg{min-height:0}.dlg .tx{min-height:2.7em}
